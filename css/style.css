@@ -33,6 +33,7 @@ header {
 }
 
 h1 {
+    word-break: keep-all;
     color: var(--header-bg);
     font-size: 2.5rem;
     margin-bottom: 10px;
