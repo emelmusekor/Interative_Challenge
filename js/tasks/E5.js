@@ -8,7 +8,7 @@ class TaskE5 {
             <div style="text-align:center;">
                 <h2>🤖 인공지능 트레이닝 (AI)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새 데이터</button>
                     <button id="help-btn">?</button>
                 </div>

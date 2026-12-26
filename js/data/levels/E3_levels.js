@@ -12,7 +12,7 @@ window.E3_LEVELS = {
         let targetSize = Math.random() > 0.5 ? 'big' : 'small'; // New feature
 
         let instruction = "";
-        const cText = targetColor === 'red' ? '빨간' : '녹색';
+        const cText = targetColor === 'red' ? '빨간' : '초록';
         const sText = targetShape === 'circle' ? '동그라미' : '네모';
         const zText = targetSize === 'big' ? '큰' : '작은';
 

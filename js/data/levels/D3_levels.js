@@ -57,6 +57,6 @@ window.D3_LEVELS = {
         // Valid answers are any node that has an edge FROM fromNode TO it.
         const validAnswers = edges.filter(e => e.from === fromNode.id).map(e => e.to);
 
-        return { nodes, edges, question: { q: `${fromNode.label}을(를) 먹는 동물은?`, a: validAnswers } };
+        return { nodes, edges, question: { q: `${fromNode.label}${/[13]$/.test(fromNode.label) ? '을' : '를'} 먹는 동물은?`, a: validAnswers } };
     }
 };

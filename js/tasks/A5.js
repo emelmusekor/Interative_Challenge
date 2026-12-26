@@ -8,7 +8,7 @@ class TaskA5 {
             <div style="text-align:center;">
                 <h2>📷 베스트 포토그래퍼 (Optimization)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="snap-btn" style="background:#e84393; color:white; border:none; padding:5px 15px; border-radius:5px;">📸 찰칵!</button>
                     <button id="new-btn">🔄 새 장소</button>
                     <button id="help-btn">?</button>
@@ -24,20 +24,21 @@ class TaskA5 {
         this.ctx = this.canvas.getContext('2d');
         this.camPos = { x: 200, y: 350 };
 
-        this.canvas.onmousemove = (e) => {
-            if (this.isLocked) return;
+        this.canvas.style.touchAction = 'none';
+        const place = (e) => {
             const rect = this.canvas.getBoundingClientRect();
-            this.camPos.x = e.clientX - rect.left;
-            this.camPos.y = e.clientY - rect.top;
+            this.camPos.x = (e.clientX - rect.left) * (400 / rect.width);
+            this.camPos.y = (e.clientY - rect.top) * (400 / rect.height);
             this.render();
         };
-
-        this.canvas.onclick = (e) => {
+        // 마우스는 따라다니다가 누르면 고정, 손가락은 누르거나 끈 자리에 놓임
+        this.canvas.onpointermove = (e) => {
+            if (e.pointerType === 'mouse' ? !this.isLocked : e.buttons) place(e);
+        };
+        this.canvas.onpointerdown = (e) => {
+            if (e.pointerType !== 'mouse') { place(e); return; }
             this.isLocked = !this.isLocked;
-            if (this.isLocked) {
-                // visual feedback
-                this.render();
-            }
+            place(e);
         };
 
         document.getElementById('snap-btn').onclick = () => this.check();
@@ -52,19 +53,35 @@ class TaskA5 {
     }
 
     showHelp() {
-        alert("마우스를 움직여 카메라 위치를 잡으세요.\n회색 벽에 가려지지 않고 별이 가장 많이 보이는 곳을 찾으세요!\n준비되면 '찰칵' 버튼을 누르세요.");
+        alert("마우스를 움직이거나 화면을 눌러 카메라 위치를 잡으세요.\n회색 벽에 가려지지 않고 별이 가장 많이 보이는 곳을 찾으세요!\n준비되면 '찰칵' 버튼을 누르세요.");
     }
 
     loadLevel(lvl) {
         this.level = lvl;
         const inp = document.getElementById('lvl-input');
         if (inp) inp.value = lvl;
-        const data = A5_LEVELS.generate(lvl);
+        let data;
+        for (let k = 0; k < 30; k++) {
+            data = A5_LEVELS.generate(lvl);
+            if (this.bestCount(data) >= Math.ceil(data.stars.length * data.threshold)) break;
+        }
+        this.isLocked = false;
         this.stars = data.stars;
         this.walls = data.walls;
         this.threshold = data.threshold;
         document.getElementById('total-display').innerText = this.stars.length;
         this.render();
+    }
+
+    bestCount(d) {
+        let best = 0;
+        for (let x = 5; x < 400; x += 10) {
+            for (let y = 5; y < 400; y += 10) {
+                const n = d.stars.filter(s => this.checkVisible({ x, y }, s, d.walls)).length;
+                if (n > best) best = n;
+            }
+        }
+        return best;
     }
 
     render() {

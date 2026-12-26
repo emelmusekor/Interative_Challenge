@@ -18,7 +18,8 @@ window.C5_LEVELS = {
             // Lvl 1: 2-4
             // Lvl 50: 1-8
             const maxRep = 3 + Math.floor(lvl / 5);
-            const count = Math.floor(Math.random() * maxRep) + 1;
+            // 낮은 단계에서는 압축하면 꼭 짧아지거나 같게 두 번 이상 반복
+            const count = lvl < 10 ? 2 + Math.floor(Math.random() * (maxRep - 1)) : Math.floor(Math.random() * maxRep) + 1;
             raw += char.repeat(count);
         }
 

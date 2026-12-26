@@ -9,7 +9,7 @@ class TaskA4 {
             <div style="text-align:center;">
                 <h2>🧩 패턴 찾기 (Pattern Matching)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새 게임</button>
                     <button id="help-btn">?</button>
                 </div>
@@ -71,7 +71,9 @@ class TaskA4 {
 
             const cardW = (total > 24) ? 60 : 80;
             const cardH = (total > 24) ? 80 : 100;
-            const gapX = (total > 24) ? 70 : 120;
+            cols = Math.min(cols, Math.floor((area.clientWidth - 40 - cardW) / (cardW + 8)) + 1);
+
+            const gapX = Math.min(120, Math.floor((area.clientWidth - 40 - cardW) / (cols - 1)));
             const gapY = (total > 24) ? 90 : 110;
             const fontSize = (total > 24) ? '30px' : '40px';
 

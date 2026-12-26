@@ -8,7 +8,7 @@ class TaskA3 {
             <div style="text-align:center;">
                 <h2>🌀 미로 탈출 시뮬레이션 (Simulation)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새로운 미로</button>
                     <button id="help-btn">?</button>
                 </div>
@@ -149,8 +149,16 @@ class TaskA3 {
     }
 
     async run() {
+        if (this.running) return;
+        this.running = true;
+        try { await this.drive(); } finally { this.running = false; }
+    }
+
+    async drive() {
         this.player = { ...this.start };
-        for (let cmd of this.cmds) {
+        const plan = this.cmds;
+        for (let cmd of plan) {
+            if (plan !== this.cmds) return; // 초기화·새 미로
             let nr = this.player.r, nc = this.player.c;
             if (cmd === 'UP') nr--;
             if (cmd === 'DOWN') nr++;

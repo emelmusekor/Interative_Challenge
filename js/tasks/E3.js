@@ -8,7 +8,7 @@ class TaskE3 {
             <div style="text-align:center;">
                 <h2>🔔 이벤트 마스터 (Event)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="start-btn">▶️ 시작</button>
                     <button id="help-btn">?</button>
                 </div>
@@ -83,6 +83,7 @@ class TaskE3 {
         const el = document.getElementById('shape');
         el.style.backgroundColor = this.currColor === 'red' ? '#ff7675' : (this.currColor === 'green' ? '#55efc4' : (this.currColor === 'blue' ? '#74b9ff' : '#ffeaa7'));
         el.style.borderRadius = this.currShape === 'circle' ? '50%' : '0%';
+        el.style.clipPath = this.currShape === 'triangle' ? 'polygon(50% 0%, 100% 100%, 0% 100%)' : 'none';
 
         // Size rendering
         const sizeVal = this.currSize === 'big' ? '120px' : '80px';

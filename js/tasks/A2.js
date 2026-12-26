@@ -10,7 +10,7 @@ class TaskA2 {
             <div style="text-align:center; padding:10px;">
                 <h2 style="font-family:'Jua'; color:#2d3436;">👽 외계인 분류 (Galaxy Zoo)</h2>
                 <div style="margin-bottom:15px;">
-                     Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                     단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                      <button id="new-btn" style="margin-left:10px;">🔄 새로운 문제</button>
                      <button id="help-btn" style="margin-left:5px;">?</button>
                 </div>

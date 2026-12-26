@@ -8,7 +8,7 @@ class TaskD5 {
             <div style="text-align:center;">
                 <h2>🧸 장난감 교환 (Shortest Path)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새 거래</button>
                     <button id="help-btn">?</button>
                 </div>
@@ -148,6 +148,8 @@ class TaskD5 {
 
     onMouseMove(e) {
         if (this.dragNode) {
+            const at = this.getMousePos(e);
+            if (!this.isDragging && Math.hypot(at.x - this.dragNode.x, at.y - this.dragNode.y) < 12) return;
             const pos = this.getMousePos(e);
             this.dragNode.x = pos.x;
             this.dragNode.y = pos.y;

@@ -9,7 +9,7 @@ class TaskC2 {
         this.container.innerHTML = `
             <div style="text-align:center; padding:10px;">
                 <h2>🔄 스마트 분류기 (Smart Sorter)</h2>
-                Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                 <button id="regen-btn" style="margin-left:10px;">🔄 초기화</button>
             </div>
             <div id="game-stage" style="position:relative; width:600px; height:400px; background:#222; margin:0 auto; border-radius:10px; overflow:hidden;">
@@ -153,6 +153,12 @@ class TaskC2 {
 
         this.draw();
 
+        if (this.score >= this.goal) {
+            this.playing = false;
+            alert('목표 점수를 채웠습니다!');
+            if (this.level < 50) this.loadLevel(this.level + 1);
+            return;
+        }
         requestAnimationFrame(() => this.loop());
     }
 

@@ -8,7 +8,7 @@ class TaskC5 {
             <div style="text-align:center;">
                 <h2>📏 데이터 꽉꽉 (Compression)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새 데이터</button>
                     <button id="help-btn">?</button>
                 </div>
@@ -30,6 +30,7 @@ class TaskC5 {
         document.getElementById('new-btn').onclick = () => this.loadLevel(this.level || 1);
         document.getElementById('help-btn').onclick = () => this.showHelp();
         document.getElementById('check-btn').onclick = () => this.check();
+        document.getElementById('user-input').onkeydown = (e) => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); this.check(); } };
         document.getElementById('lvl-input').onchange = (e) => {
             const val = parseInt(e.target.value);
             if (val >= 1 && val <= 50) this.loadLevel(val);
@@ -57,7 +58,7 @@ class TaskC5 {
     check() {
         const val = document.getElementById('user-input').value.toUpperCase().trim();
         if (val === this.answer) {
-            alert(`압축 성공! ${this.raw.length}글자를 ${this.answer.length}글자로 줄였습니다.`);
+            alert(this.answer.length < this.raw.length ? `압축 성공! ${this.raw.length}글자를 ${this.answer.length}글자로 줄였습니다.` : `압축 성공! 반복이 적으면 ${this.raw.length}글자가 ${this.answer.length}글자가 되기도 합니다.`);
             if (this.level < 50) this.loadLevel(this.level + 1);
         } else {
             alert("압축 결과가 다릅니다. 다시 확인하세요.");

@@ -20,7 +20,7 @@ class TaskA1 {
             <div style="text-align:center;">
                 <h2>🕵️ 탐정 놀이: 몽타주 만들기 (Data Scanning)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새로운 용의자</button>
                     <button id="help-btn">?</button>
                 </div>
@@ -79,6 +79,7 @@ class TaskA1 {
             console.error("A1_LEVELS not found");
             return;
         }
+        clearTimeout(this.hideTimer);
         const data = A1_LEVELS.generate(lvl);
         if (!data || !data.options) {
             console.error("Invalid level data for A1");
@@ -134,7 +135,7 @@ class TaskA1 {
 
         // Handle Memory Constraint
         if (data.constraints.memoryTimeout > 0) {
-            setTimeout(() => {
+            this.hideTimer = setTimeout(() => {
                 tVis.style.display = 'none';
                 tDesc.innerHTML = '<b>기억에 의존하여 몽타주를 완성하세요!</b><br>(Working Memory Test)';
             }, data.constraints.memoryTimeout);

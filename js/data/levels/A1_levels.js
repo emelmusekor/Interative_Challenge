@@ -25,7 +25,7 @@ window.A1_LEVELS = {
             memoryTimeout = Math.max(1000, 5000 - (lvl * 100)); // 5s down to 2s
         } else if (lvl > 30) {
             memoryTimeout = 2000;
-            noiseLevel = (lvl - 30) * 2; // Pixel blur amount
+            noiseLevel = Math.min(3, (lvl - 30) * 0.2); // Pixel blur amount
         }
 
         return {

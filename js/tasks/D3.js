@@ -8,7 +8,7 @@ class TaskD3 {
             <div style="text-align:center;">
                 <h2>🕸️ 먹이사슬 (Network)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새 생태계</button>
                     <button id="help-btn">?</button>
                 </div>

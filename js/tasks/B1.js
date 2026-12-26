@@ -8,7 +8,7 @@ class TaskB1 {
             <div style="text-align:center;">
                 <h2>🥘 요리 순서 기억하기 (Sequence)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새 문제</button>
                     <button id="help-btn">?</button>
                 </div>
@@ -75,6 +75,7 @@ class TaskB1 {
         const sequence = this.correctOrder.map(id => ({ id, t: this.itemsMap[id] }));
 
         const box = document.getElementById('anim-box');
+        const token = this.token = (this.token || 0) + 1;
 
         for (let i = 0; i < sequence.length; i++) {
             box.innerText = `${i + 1}. ${sequence[i].t}`;
@@ -84,11 +85,14 @@ class TaskB1 {
             box.style.transform = 'scale(1)';
             box.style.background = '#dfe6e9';
             await new Promise(r => setTimeout(r, 300)); // Gap
+            if (token !== this.token) return;
         }
 
         box.innerText = "섞는 중...";
+        document.getElementById('interact-stage').style.display = 'none';
         await new Promise(r => setTimeout(r, 1000));
 
+        if (token !== this.token) return;
         // Switch to Interact
         document.getElementById('animation-stage').style.display = 'none';
         this.renderSortable(this.correctOrder.map(id => ({ id, t: this.itemsMap[id] })).sort(() => Math.random() - 0.5));

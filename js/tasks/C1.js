@@ -14,8 +14,8 @@ class TaskC1 {
         head.innerHTML = `
             <h2>📡 심해 음파 탐지 (Ocean Sonar)</h2>
             <div style="margin: 15px 0; display:flex; justify-content:center; gap:10px;">
-                <label>Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center; padding:5px; font-size:16px;"></label>
-                <button id="regen-btn" style="padding:5px 15px; background:#00cec9; border:none; border-radius:4px; color:white; cursor:pointer;">New Map</button>
+                <label>단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center; padding:5px; font-size:16px;"></label>
+                <button id="regen-btn" style="padding:5px 15px; background:#00cec9; border:none; border-radius:4px; color:white; cursor:pointer;">새 바다</button>
                 <button id="help-btn" style="padding:5px 15px; background:#fab1a0; border:none; border-radius:4px; color:white; font-weight:bold; cursor:pointer;">?</button>
             </div>
             <div style="display:flex; justify-content:center; gap:20px; font-size:1.2em; margin-bottom:10px;">
@@ -56,6 +56,7 @@ class TaskC1 {
                 <h3 style="margin-top:0;">📖 게임 방법</h3>
                 <p style="font-size:16px; line-height:1.6; color:#555;">
                     1. 파란색 격자를 <b>클릭</b>하여 탐사합니다.<br>
+                    숫자는 가장 가까운 보물까지의 칸 수입니다(가로·세로로 셈).<br>
                     2. 숨겨진 <b>보물(💎)</b>을 모두 찾으면 성공!<br>
                     3. <b>장애물(🪨)</b>은 아무것도 없습니다.<br>
                     4. <b>클릭 횟수</b>를 최소화하여 도전해보세요!

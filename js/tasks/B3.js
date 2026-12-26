@@ -9,7 +9,7 @@ class TaskB3 {
         this.container.innerHTML = `
             <div style="text-align:center; margin-bottom:15px;">
                 <h2>🚂 기차 선로 연결 (Train Master)</h2>
-                Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                 <button id="regen-btn" style="margin-left:10px;">🔄 새로운 맵</button>
                 <button id="help-btn" style="margin-left:5px;">?</button>
             </div>

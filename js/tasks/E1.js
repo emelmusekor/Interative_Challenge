@@ -8,7 +8,7 @@ class TaskE1 {
             <div style="text-align:center;">
                 <h2>🌦️ 오늘의 날씨 캐스터 (Environment Variable)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새로운 날씨</button>
                     <button id="help-btn">?</button>
                 </div>
@@ -116,6 +116,7 @@ class TaskE1 {
         const also = new Set();
         if (temp === '추움') ['장갑', '모자'].forEach(x => also.add(x));
         else also.add('가벼운옷');
+        if (temp === '더움') ['부채', '모자'].forEach(x => also.add(x));
         if (sky === '맑음') ['선글라스', '모자'].forEach(x => also.add(x));
         if (sky === '눈') ['우산', '모자', '패딩'].forEach(x => also.add(x));
         if (wind === '강함' || temp === '선선함') also.add('바람막이');

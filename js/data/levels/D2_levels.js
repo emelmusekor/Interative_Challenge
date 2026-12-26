@@ -75,7 +75,7 @@ window.D2_LEVELS = {
         const answerName = found.map(n => n.name);
         // Construct Question
         // "Find [Start]'s [Path1]'s [Path2]..."
-        let qText = `${startNode.name}의 <b>${pathDesc.join('의 ')}</b>를 찾으세요.`;
+        let qText = `${startNode.name}의 <b>${pathDesc.join('의 ')}</b>${pathDesc[pathDesc.length - 1] === '형제/자매' ? '를' : '을'} 찾으세요.`;
 
         // Pass startNode ID to highlight it?
         return { root, targetName: answerName, question: qText, startId: startNode.id };

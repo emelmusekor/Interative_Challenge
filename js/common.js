@@ -1,7 +1,9 @@
 // 활동 화면 공통: 표로 돌아가기, 터치·키보드로 끌어 놓기, 이름표, 화면 폭 맞춤
 (function () {
     const style = document.createElement('style');
-    style.textContent = 'canvas{max-width:100%;height:auto!important}[draggable="true"]{touch-action:none;user-select:none;cursor:grab}.picked{outline:4px solid #2563eb!important;outline-offset:2px}.to-matrix{display:inline-block;margin:8px;padding:10px 16px;border:2px solid #555;border-radius:999px;background:#fff;color:#222;font:700 15px/1.2 sans-serif;text-decoration:none;position:relative;z-index:5}:focus-visible{outline:3px solid #2563eb}';
+    style.textContent = 'canvas{max-width:100%;height:auto!important}[draggable="true"]{touch-action:none;user-select:none;cursor:grab}.picked{outline:4px solid #2563eb!important;outline-offset:2px}.to-matrix{display:inline-block;margin:8px;padding:10px 16px;border:2px solid #555;border-radius:999px;background:#fff;color:#222;font:700 15px/1.2 sans-serif;text-decoration:none;position:relative;z-index:5}:focus-visible{outline:3px solid #2563eb}'
+        + 'body{flex-direction:column;align-items:center;justify-content:flex-start}.to-matrix{align-self:center;flex:none}#content-wrappper{width:100%;box-sizing:border-box}'
+        + '@media (max-width:760px){#content-wrappper{padding:8px!important}#task-stage div{max-width:100%;box-sizing:border-box}#task-stage div[style*="display:flex"],#task-stage div[style*="display: flex"]{flex-wrap:wrap}#tree-container{justify-content:flex-start!important;overflow-x:auto}#task-stage h2{font-size:1.25rem}#scene{height:auto!important}}';
     document.head.appendChild(style);
     const back = document.querySelector('a[href="index.html"], [onclick*="index.html"]');
     if (!back) {

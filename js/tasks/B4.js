@@ -9,7 +9,7 @@ class TaskB4 {
             <div style="text-align:center;">
                 <h2>🐛 디버깅 탐정 (Debugging & Sequencing)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새 문제</button>
                     <button id="help-btn">?</button>
                 </div>

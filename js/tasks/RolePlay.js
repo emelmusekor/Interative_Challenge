@@ -22,7 +22,7 @@ class TaskRolePlay {
             </div>
             
             <div style="text-align:center; margin-top:30px;">
-                Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                 <button id="check-btn" style="padding:10px 30px; background:#0984e3; color:white; border:none; border-radius:5px; font-size:18px; cursor:pointer;">역할 확정</button>
             </div>
         `;

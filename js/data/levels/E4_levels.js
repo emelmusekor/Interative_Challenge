@@ -28,10 +28,10 @@ window.E4_LEVELS = {
         let filterFunc = null;
 
         if (lvl < 10) {
-            queryText = `"${targetType}"를 모두 찾으세요.`;
+            queryText = `"${targetType}"${targetType === '수박' ? '을' : '를'} 모두 찾으세요.`;
             filterFunc = (item) => item.type === targetType;
         } else if (lvl < 20) {
-            queryText = `"${targetColor}" 색깔의 "${targetType}"를 모두 찾으세요.`;
+            queryText = `"${targetColor}" 색깔의 "${targetType}"${targetType === '수박' ? '을' : '를'} 모두 찾으세요.`;
             filterFunc = (item) => item.type === targetType && item.color === targetColor;
         } else if (lvl < 35) {
             queryText = `가격이 ${targetPrice}원 이하인 과일을 찾으세요.`;

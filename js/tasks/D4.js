@@ -8,7 +8,7 @@ class TaskD4 {
             <div style="text-align:center;">
                 <h2>🔌 모두 연결하기 (Connectivity)</h2>
                 <div style="margin:10px;">
-                    Level: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
+                    단계: <input type="number" id="lvl-input" min="1" max="50" value="1" style="width:50px; text-align:center;">
                     <button id="new-btn">🔄 새 마을</button>
                     <button id="help-btn">?</button>
                     <button id="reset-lines-btn" style="background:#ff7675;color:white;border:none;border-radius:4px;width:30px;height:30px;">X</button>
