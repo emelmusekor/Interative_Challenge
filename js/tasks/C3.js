@@ -56,8 +56,8 @@ class TaskC3 {
 
         let hint = "";
         if (data.type === 'caesar') hint = `힌트: 알파벳을 ${data.shift}칸 뒤로 밀었습니다.`;
-        if (data.type === 'reverse') hint = `힌트: 거꾸로 뒤집혔습니다.`;
-        if (data.type === 'subst') hint = `힌트: 무작위로 다른 글자로 바뀌었습니다. (어려움)`;
+        if (data.type === 'reverse') hint = `힌트: 거꾸로 뒤집은 다음 알파벳을 1칸 뒤로 밀었습니다.`;
+        if (data.type === 'subst') hint = `힌트: 글자를 정해진 짝으로 바꾸었습니다. ${[...new Set(data.encoded)].sort().map(c => c + '→' + data.keyMap[c]).join('  ')}`;
 
         document.getElementById('hint-text').innerText = hint;
     }

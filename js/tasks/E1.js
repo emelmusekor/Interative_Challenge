@@ -112,28 +112,22 @@ class TaskE1 {
             return;
         }
 
-        let allCorrect = true;
-        let atLeastOne = false;
-
-        // Check if selected items are valid
-        for (let item of this.selected) {
-            if (this.correctItems.includes(item)) {
-                atLeastOne = true;
-            } else {
-                // If user picked 'Swimsuit' on a rainy day?
-                // Generator doesn't explicity list 'forbidden'.
-                // Assuming correctItems contains EVERYTHING suitable.
-                // So if not in correctItems, it's wrong.
-                allCorrect = false;
-            }
-        }
-
-        if (allCorrect && atLeastOne) {
-            alert(`성공! ${this.env.sky} 날씨에 딱 맞는 준비물입니다.`);
+        const { sky, wind, temp } = this.env;
+        const also = new Set();
+        if (temp === '추움') ['장갑', '모자'].forEach(x => also.add(x));
+        else also.add('가벼운옷');
+        if (sky === '맑음') ['선글라스', '모자'].forEach(x => also.add(x));
+        if (sky === '눈') ['우산', '모자', '패딩'].forEach(x => also.add(x));
+        if (wind === '강함' || temp === '선선함') also.add('바람막이');
+        const missing = this.correctItems.filter(x => !this.selected.has(x));
+        const extra = [...this.selected].filter(x => !this.correctItems.includes(x) && !also.has(x));
+        if (!missing.length && !extra.length) {
+            alert(`성공! ${sky} 날씨에 딱 맞는 준비물입니다.`);
             if (this.level < 50) this.loadLevel(this.level + 1);
         } else {
-            alert("음... 날씨에 맞지 않는 물건이 있거나, 필요한게 빠졌나요?");
+            alert(extra.length ? `지금 날씨에 맞지 않는 물건이 있습니다: ${extra.join(', ')}` : '더 필요한 물건이 있습니다. 하늘, 기온, 바람을 모두 살펴보세요.');
         }
     }
 }
+
 window.onload = () => new TaskE1();

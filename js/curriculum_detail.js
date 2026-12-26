@@ -23,7 +23,7 @@ function renderPage() {
 
     const gameButton = data.gameLink
         ? `<a href="${data.gameLink}" class="game-btn">🧩 문제 풀러 가기!</a>`
-        : `<div class="game-btn disabled">🚧 문제 준비 중이에요</div>`;
+        : "";
 
     app.innerHTML = `
     <div class="nav-bar">

@@ -26,7 +26,7 @@ class TaskE3 {
 
         document.getElementById('start-btn').onclick = () => this.loadLevel(this.level || 1);
         document.getElementById('help-btn').onclick = () => this.showHelp();
-        document.getElementById('display-area').onmousedown = () => this.onClick();
+        document.getElementById('display-area').onpointerdown = () => this.onClick();
         document.getElementById('lvl-input').onchange = (e) => {
             const val = parseInt(e.target.value);
             if (val >= 1 && val <= 50) this.loadLevel(val);
@@ -61,6 +61,8 @@ class TaskE3 {
     }
 
     startGame() {
+        clearInterval(this.timer);
+        clearTimeout(this.nextTimer);
         this.active = true;
         this.timer = setInterval(() => this.nextFrame(), 1000 - (this.level * 10)); // Speed up
     }
@@ -76,6 +78,7 @@ class TaskE3 {
         this.currColor = colors[Math.floor(Math.random() * colors.length)];
         this.currShape = shapes[Math.floor(Math.random() * shapes.length)];
         this.currSize = sizes[Math.floor(Math.random() * sizes.length)]; // NEW
+        if (Math.random() < 0.3) { this.currColor = this.targetColor; this.currShape = this.targetShape; this.currSize = this.targetSize; }
 
         const el = document.getElementById('shape');
         el.style.backgroundColor = this.currColor === 'red' ? '#ff7675' : (this.currColor === 'green' ? '#55efc4' : (this.currColor === 'blue' ? '#74b9ff' : '#ffeaa7'));
@@ -107,7 +110,7 @@ class TaskE3 {
             this.active = false;
             document.getElementById('feedback').style.color = 'green';
             document.getElementById('feedback').innerText = "성공! 이벤트 감지 완료.";
-            if (this.level < 50) setTimeout(() => this.loadLevel(this.level + 1), 1000);
+            if (this.level < 50) this.nextTimer = setTimeout(() => this.loadLevel(this.level + 1), 1000);
         } else {
             document.getElementById('feedback').style.color = 'red';
             document.getElementById('feedback').innerText = "실수! 조건이 맞지 않습니다.";

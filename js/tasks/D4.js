@@ -39,9 +39,10 @@ class TaskD4 {
         this.isDragging = false;
         this.dragStart = null;
 
-        this.canvas.onmousedown = (e) => this.onDown(e);
-        this.canvas.onmousemove = (e) => this.onMove(e);
-        this.canvas.onmouseup = (e) => this.onUp(e);
+        this.canvas.style.touchAction = 'none';
+        this.canvas.onpointerdown = (e) => { this.canvas.setPointerCapture(e.pointerId); this.onDown(e); };
+        this.canvas.onpointermove = (e) => this.onMove(e);
+        this.canvas.onpointerup = (e) => this.onUp(e);
 
         this.loadLevel(1);
     }
@@ -103,7 +104,7 @@ class TaskD4 {
 
     getPos(e) {
         const r = this.canvas.getBoundingClientRect();
-        return { x: e.clientX - r.left, y: e.clientY - r.top };
+        return { x: (e.clientX - r.left) * (e.target.width / r.width), y: (e.clientY - r.top) * (e.target.height / r.height) };
     }
 
     getNodeAt(x, y) {

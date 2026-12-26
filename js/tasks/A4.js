@@ -13,7 +13,7 @@ class TaskA4 {
                     <button id="new-btn">🔄 새 게임</button>
                     <button id="help-btn">?</button>
                 </div>
-                <p>같은 모양의 카드를 찾아 **드래그하여 겹치세요**!</p>
+                <p>같은 모양의 카드를 찾아 <b>드래그하여 겹치세요</b>!</p>
             </div>
             
             <div id="game-area" style="position:relative; width:600px; min-height:400px; height:auto; background:#dfe6e9; margin:20px auto; border-radius:10px; border:2px solid #b2bec3; padding-bottom: 20px;">

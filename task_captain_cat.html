@@ -3,7 +3,8 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Find Boss & Weakest (Vector Ver.)</title>
+    <title>서열 고양이 찾기</title>
+    <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cpath fill='%23f59e0b' d='M4 4l8 5h8l8-5v16a12 9 0 0 1-24 0z'/%3E%3Ccircle cx='11' cy='17' r='2'/%3E%3Ccircle cx='21' cy='17' r='2'/%3E%3C/svg%3E">
     <script src="https://cdn.tailwindcss.com"></script>
     <style>
         @import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;700;900&display=swap');
@@ -11,6 +12,9 @@
 
         .draggable-source { cursor: grab; touch-action: none; }
         .draggable-source:active { cursor: grabbing; }
+        .draggable-source.picked { outline: 4px solid #2563eb; outline-offset: 1px; }
+        .draggable-source:focus-visible, .drop-zone:focus-visible, #bench:focus-visible { outline: 4px solid #1d4ed8; outline-offset: 2px; }
+        .ghost { position: fixed; z-index: 60; pointer-events: none; opacity: .9; transform: translate(-50%,-50%); }
         
         @keyframes shake {
             0%, 100% { transform: translateX(0); }
@@ -22,21 +26,24 @@
         .heart-icon { transition: all 0.3s; }
         .heart-lost { filter: grayscale(100%); opacity: 0.2; }
 
+        .img-fallback {
+            display: flex; align-items: center; justify-content: center;
+            background-color: #f3f4f6; color: #9ca3af; font-size: 1.5rem;
+        }
+
         /* 구역 스타일 */
         .zone-boss { background-color: #fef9c3; border-color: #eab308; } /* Yellow */
         .zone-weakest { background-color: #f3f4f6; border-color: #9ca3af; } /* Gray */
-
-        /* SVG 컨테이너 */
-        .cat-svg-container { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; }
-        .cat-svg-container svg { width: 90%; height: 90%; filter: drop-shadow(0px 2px 2px rgba(0,0,0,0.1)); }
     </style>
 </head>
 <body class="bg-slate-50 min-h-screen flex flex-col items-center justify-center p-4">
 
-    <div class="w-full max-w-5xl flex justify-end items-center mb-4 px-4 h-12">
+    <!-- 상단: 남은 기회 (우측 상단 배치) -->
+    <div class="w-full max-w-5xl flex flex-wrap justify-between items-center gap-2 mb-4 px-4">
+        <h1 class="text-xl md:text-2xl font-black text-slate-800">서열 고양이 찾기</h1>
         <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-full shadow-sm border border-slate-200">
-            <span class="text-slate-500 font-bold text-sm mr-2">남은 기회</span>
-            <div id="hearts" class="flex gap-1 text-2xl text-red-500">
+            <span class="text-slate-600 font-bold text-sm mr-2">남은 비교</span>
+            <div id="hearts" role="img" aria-label="남은 비교 4번" class="flex gap-1 text-2xl text-red-500">
                 <span class="heart-icon">❤️</span>
                 <span class="heart-icon">❤️</span>
                 <span class="heart-icon">❤️</span>
@@ -45,181 +52,97 @@
         </div>
     </div>
 
-    <div class="flex flex-col lg:flex-row gap-6 w-full max-w-5xl h-[550px]">
+    <!-- 메인 게임 영역 -->
+    <div class="flex flex-col lg:flex-row gap-6 w-full max-w-5xl lg:h-[550px]">
 
+        <!-- 왼쪽: 배틀존 (Arena) -->
         <div class="bg-white rounded-3xl shadow-xl flex-[2] relative overflow-hidden border-4 border-slate-200 flex flex-col">
             <div class="absolute inset-0 flex items-center justify-center pointer-events-none opacity-5">
-                </div>
-
-            <div class="flex-1 flex items-center justify-center gap-8 md:gap-20 relative z-10 px-4">
-                <div id="arena-1" class="drop-zone w-36 h-32 md:w-48 md:h-40 bg-slate-100 rounded-2xl border-4 border-dashed border-slate-300 flex items-center justify-center shadow-inner p-2"
-                     ondrop="drop(event, 'arena')" ondragover="allowDrop(event)"></div>
-                
-                <div class="text-4xl font-black text-slate-300 shrink-0">VS</div>
-                
-                <div id="arena-2" class="drop-zone w-36 h-32 md:w-48 md:h-40 bg-slate-100 rounded-2xl border-4 border-dashed border-slate-300 flex items-center justify-center shadow-inner p-2"
-                     ondrop="drop(event, 'arena')" ondragover="allowDrop(event)"></div>
             </div>
 
-            <div class="h-14 flex items-center justify-center bg-slate-50 border-t border-slate-100 z-20">
-                <p id="msg" class="text-slate-500 font-bold text-sm animate-pulse">
-                    고양이를 놓아 비교하세요 (낮은 서열이 하악질)
+            <!-- 슬롯 (간격 gap-16으로 증가) -->
+            <div class="flex-1 flex items-center justify-center gap-4 md:gap-20 py-4 relative z-10 px-4">
+                <div id="arena-1" role="button" tabindex="0" aria-label="비교 칸 1" class="drop-zone w-36 h-32 md:w-48 md:h-40 bg-slate-100 rounded-2xl border-4 border-dashed border-slate-300 flex items-center justify-center shadow-inner p-2"></div>
+                
+                <div class="text-4xl font-black text-slate-500 shrink-0">VS</div>
+                
+                <div id="arena-2" role="button" tabindex="0" aria-label="비교 칸 2" class="drop-zone w-36 h-32 md:w-48 md:h-40 bg-slate-100 rounded-2xl border-4 border-dashed border-slate-300 flex items-center justify-center shadow-inner p-2"></div>
+            </div>
+
+            <div id="log" role="group" class="min-h-[3.5rem] flex flex-wrap items-center justify-center gap-2 px-3 py-1" aria-live="polite" aria-label="비교 기록"></div>
+            <div class="min-h-[3.5rem] px-3 text-center flex items-center justify-center bg-slate-50 border-t border-slate-100 z-20">
+                <p id="msg" role="status" class="text-slate-700 font-bold text-base break-keep">
+                    두 칸에 고양이를 놓으면 서열이 낮은 쪽이 하악질합니다.
                 </p>
             </div>
         </div>
 
-        <div class="flex flex-col gap-3 w-full lg:w-72 h-full">
+        <!-- 오른쪽: 대기실 & 정답존 -->
+        <div class="flex flex-col gap-3 w-full lg:w-72 lg:h-full">
             
-            <div id="bench" class="bg-white p-3 rounded-3xl shadow-lg h-32 grid grid-cols-4 gap-2 content-center border-2 border-slate-100"
-                 ondrop="drop(event, 'bench')" ondragover="allowDrop(event)">
+            <!-- 대기실 -->
+            <div id="bench" role="group" aria-label="대기실" class="bg-white p-3 rounded-3xl shadow-lg h-32 grid grid-cols-4 gap-2 content-center border-2 border-slate-100">
+                 <!-- 고양이 생성 -->
             </div>
 
-            <div id="zone-boss" class="drop-zone zone-boss flex-1 rounded-3xl shadow-md border-4 border-dashed flex flex-col items-center justify-center relative transition-colors p-2"
-                 ondrop="drop(event, 'result')" ondragover="allowDrop(event)">
+            <!-- 정답 제출 1: BOSS -->
+            <div id="zone-boss" role="button" tabindex="0" aria-label="가장 서열이 높은 고양이 칸" class="drop-zone zone-boss flex-1 min-h-[8rem] rounded-3xl shadow-md border-4 border-dashed flex flex-col items-center justify-center relative transition-colors p-2">
                 <div class="placeholder text-center pointer-events-none">
                     <span class="text-4xl block mb-2">👑</span>
                     <span class="text-yellow-800 font-black text-base break-keep">가장 서열이 높은 고양이</span>
                 </div>
             </div>
 
-            <div id="zone-weakest" class="drop-zone zone-weakest flex-1 rounded-3xl shadow-md border-4 border-dashed flex flex-col items-center justify-center relative transition-colors p-2"
-                 ondrop="drop(event, 'result')" ondragover="allowDrop(event)">
+            <!-- 정답 제출 2: WEAKEST -->
+            <div id="zone-weakest" role="button" tabindex="0" aria-label="가장 서열이 낮은 고양이 칸" class="drop-zone zone-weakest flex-1 min-h-[8rem] rounded-3xl shadow-md border-4 border-dashed flex flex-col items-center justify-center relative transition-colors p-2">
                 <div class="placeholder text-center pointer-events-none">
                     <span class="text-4xl block mb-2">🦴</span>
-                    <span class="text-slate-500 font-black text-base break-keep">가장 서열이 낮은 고양이</span>
+                    <span class="text-slate-700 font-black text-base break-keep">가장 서열이 낮은 고양이</span>
                 </div>
             </div>
 
         </div>
     </div>
 
-    <button onclick="location.reload()" class="mt-6 text-slate-400 hover:text-slate-600 font-bold text-sm underline">
-        리셋
+    <button onclick="location.reload()" class="mt-4 text-slate-600 hover:text-slate-900 font-bold text-base underline px-6 py-3">
+        처음부터
     </button>
 
+    <!-- 템플릿 -->
     <template id="cat-template">
-        <div class="draggable-source w-full h-full bg-white rounded-xl shadow-sm border border-slate-200 p-1 relative hover:scale-105 transition-transform z-30 flex items-center justify-center" draggable="true" ondragstart="drag(event)">
-            <div class="cat-svg-container">
-                </div>
+        <!-- object-contain 적용 및 aspect-ratio 제거/조정 -->
+        <div class="draggable-source w-full h-full bg-white rounded-xl shadow-sm border border-slate-200 p-1 relative hover:scale-105 transition-transform z-30 flex items-center justify-center" role="button" tabindex="0">
+            <div class="w-full h-full rounded-lg overflow-hidden relative bg-white flex items-center justify-center">
+                <!-- 이미지가 잘리지 않도록 object-contain 사용 -->
+                <img alt="" class="w-full h-full object-contain pointer-events-none" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';">
+                <div class="img-fallback w-full h-full absolute top-0 left-0 hidden pointer-events-none text-xl">🐱</div>
+            </div>
         </div>
     </template>
 
-    <div id="result-modal" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50 backdrop-blur-sm">
+    <!-- 결과 모달 -->
+    <div id="result-modal" role="dialog" aria-modal="true" aria-labelledby="modal-title" class="fixed inset-0 bg-black/80 hidden flex items-center justify-center z-50 backdrop-blur-sm">
         <div class="bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4">
             <div id="modal-icon" class="text-6xl mb-4"></div>
             <h2 id="modal-title" class="text-3xl font-black mb-2"></h2>
             <p id="modal-desc" class="text-slate-500 font-medium mb-6 whitespace-pre-line"></p>
-            <button onclick="location.reload()" class="w-full py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-700">다시 도전</button>
+            <button id="again" onclick="location.reload()" class="w-full py-3 bg-slate-900 text-white font-bold rounded-xl hover:bg-slate-700">다시 도전</button>
         </div>
     </div>
 
     <script>
-        /**
-         * SVG 고양이 생성기 (Vector Engine)
-         * type: 1(회색), 2(치즈), 3(턱시도), 4(샴)
-         * state: 'normal' | 'angry'
-         */
-        function getCatSVG(type, state) {
-            // 색상 팔레트 정의
-            const colors = {
-                1: { body: '#9ca3af', dark: '#6b7280', light: '#e5e7eb' }, // Grey
-                2: { body: '#fb923c', dark: '#ea580c', light: '#fed7aa' }, // Orange (Stripes)
-                3: { body: '#1f2937', dark: '#000000', light: '#ffffff' }, // Tuxedo
-                4: { body: '#f3e8ff', dark: '#4c1d95', light: '#fae8ff' }  // Siamese-like (Cream/Dark)
-            };
-            const c = colors[type];
-            
-            // 공통 파츠
-            const bodyPath = `<ellipse cx="50" cy="60" rx="35" ry="25" fill="${c.body}" />`;
-            const headCircle = `<circle cx="50" cy="35" r="22" fill="${type === 4 ? c.light : c.body}" />`;
-            
-            // 귀 (샴 고양이는 귀가 어두움)
-            const earColor = (type === 4) ? c.dark : c.body;
-            const ears = `
-                <path d="M30 25 L25 5 L45 20 Z" fill="${earColor}" />
-                <path d="M70 25 L75 5 L55 20 Z" fill="${earColor}" />
-            `;
-
-            // 꼬리 (샴 고양이는 꼬리가 어두움)
-            const tailColor = (type === 4) ? c.dark : c.body;
-            const tail = `<path d="M80 60 Q95 50 95 30" stroke="${tailColor}" stroke-width="6" fill="none" stroke-linecap="round" />`;
-
-            // 다리
-            const legColor = (type === 4) ? c.dark : c.body;
-            const legs = `
-                <rect x="25" y="70" width="8" height="20" rx="4" fill="${legColor}" />
-                <rect x="40" y="75" width="8" height="20" rx="4" fill="${legColor}" />
-                <rect x="55" y="75" width="8" height="20" rx="4" fill="${legColor}" />
-                <rect x="70" y="70" width="8" height="20" rx="4" fill="${legColor}" />
-            `;
-
-            // 무늬 (치즈태비 줄무늬, 턱시도 배/얼굴, 샴 얼굴)
-            let patterns = '';
-            if (type === 2) { // 줄무늬
-                patterns = `
-                    <path d="M45 15 L55 15" stroke="${c.dark}" stroke-width="2" />
-                    <path d="M48 10 L52 10" stroke="${c.dark}" stroke-width="2" />
-                    <path d="M30 60 Q40 50 50 60" stroke="${c.dark}" stroke-width="2" fill="none" />
-                `;
-            } else if (type === 3) { // 턱시도 (흰 배, 흰 주둥이)
-                patterns = `
-                    <ellipse cx="50" cy="65" rx="15" ry="10" fill="${c.light}" />
-                    <circle cx="50" cy="42" r="8" fill="${c.light}" />
-                `;
-            } else if (type === 4) { // 샴 (얼굴 중앙 어둡게)
-                patterns = `
-                    <circle cx="50" cy="38" r="10" fill="${c.dark}" opacity="0.8" />
-                `;
-            }
-
-            // 표정 (Normal vs Angry)
-            let face = '';
-            if (state === 'normal') {
-                face = `
-                    <circle cx="43" cy="35" r="2.5" fill="black" />
-                    <circle cx="57" cy="35" r="2.5" fill="black" />
-                    <path d="M48 40 L50 42 L52 40" stroke="black" stroke-width="1.5" fill="none" />
-                    <path d="M45 42 L35 40 M45 44 L35 44" stroke="black" stroke-width="0.5" />
-                    <path d="M55 42 L65 40 M55 44 L65 44" stroke="black" stroke-width="0.5" />
-                `;
-            } else {
-                // Angry: 치켜올라간 눈, 벌린 입
-                face = `
-                    <path d="M38 32 L48 36" stroke="black" stroke-width="1.5" />
-                    <circle cx="43" cy="36" r="2" fill="yellow" stroke="black" stroke-width="0.5"/>
-                    <circle cx="43" cy="36" r="0.5" fill="black"/>
-
-                    <path d="M62 32 L52 36" stroke="black" stroke-width="1.5" />
-                    <circle cx="57" cy="36" r="2" fill="yellow" stroke="black" stroke-width="0.5"/>
-                    <circle cx="57" cy="36" r="0.5" fill="black"/>
-
-                    <path d="M45 42 Q50 48 55 42" fill="#7f1d1d" />
-                    <path d="M46 42 L48 45 L50 42 L52 45 L54 42" fill="white" />
-                `;
-            }
-
-            return `
-                <svg viewBox="0 0 100 100" xmlns="http://www.w3.org/2000/svg">
-                    ${tail} ${legs} ${bodyPath} ${ears} ${headCircle} ${patterns} ${face}
-                </svg>
-            `;
-        }
-
-
-        // 게임 데이터
-        // type: 1~4 (각기 다른 외형)
+        // Strength: 1(꼴찌) ~ 4(대장)
         let cats = [
-            { id: 'c1', type: 1, strength: 0 },
-            { id: 'c2', type: 2, strength: 0 },
-            { id: 'c3', type: 3, strength: 0 },
-            { id: 'c4', type: 4, strength: 0 }
+            { id: '1', img: 'cat1.png', angryImg: 'angry_cat1.png', strength: 0 },
+            { id: '2', img: 'cat2.png', angryImg: 'angry_cat2.png', strength: 0 },
+            { id: '3', img: 'cat3.png', angryImg: 'angry_cat3.png', strength: 0 },
+            { id: '4', img: 'cat4.png', angryImg: 'angry_cat4.png', strength: 0 }
         ];
 
-        let chances = 4;
+        let chances = 4; // 4회 기회
         let isProcessing = false;
 
         function init() {
-            // 서열 랜덤 배정
             const strengths = [1, 2, 3, 4].sort(() => Math.random() - 0.5);
             cats.forEach((c, i) => c.strength = strengths[i]);
 
@@ -229,62 +152,101 @@
             cats.forEach(c => {
                 const clone = tmpl.content.cloneNode(true);
                 const el = clone.querySelector('.draggable-source');
-                el.id = c.id; // ID 설정
+                el.id = `cat-${c.id}`;
                 el.dataset.id = c.id;
-                
-                // 초기 이미지(SVG) 렌더링
-                renderCat(el, 'normal');
-                
+                el.querySelector('img').src = c.img;
+                el.querySelector('img').alt = names[c.id];
+                el.setAttribute('aria-label', names[c.id]);
                 bench.appendChild(el);
             });
         }
 
-        function renderCat(element, state) {
-            const catData = cats.find(c => c.id === element.dataset.id);
-            const svgContainer = element.querySelector('.cat-svg-container');
-            svgContainer.innerHTML = getCatSVG(catData.type, state);
+        const names = { '1': '회색 고양이', '2': '주황 고양이', '3': '얼룩 고양이', '4': '샴 고양이' };
+        const $ = id => document.getElementById(id);
+        let picked = null, done = false;
+
+        function say(t) { $('msg').textContent = t; }
+        function pick(el) {
+            if (picked) picked.classList.remove('picked');
+            picked = el;
+            if (el) { el.classList.add('picked'); say(`${names[el.dataset.id]}를 골랐습니다. 놓을 칸을 누르세요.`); }
         }
 
-        function allowDrop(ev) { ev.preventDefault(); }
-        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
-
-        function drop(ev, zoneType) {
-            ev.preventDefault();
-            const id = ev.dataTransfer.getData("text");
-            const draggedEl = document.getElementById(id);
-            const dropZone = ev.target.closest('.drop-zone') || ev.target.closest('#bench');
-
-            if (!dropZone) return;
-
-            // 아레나 진입 시 기회 체크
+        function moveTo(el, dropZone) {
+            if (!el || !dropZone || done || isProcessing) return;
+            const zoneType = dropZone.id === 'bench' ? 'bench' : dropZone.id.startsWith('arena') ? 'arena' : 'result';
+            const from = el.parentElement;
+            pick(null);
+            if (from === dropZone) return;
             if (zoneType === 'arena' && chances <= 0) {
-                shakeUI(document.getElementById('hearts'));
+                shakeUI($('hearts'));
+                say('비교를 모두 썼습니다. 왕관 칸과 뼈다귀 칸에 고양이를 놓으세요.');
                 return;
             }
-
-            // 기존 요소 교체 로직 (벤치가 아닌 경우)
-            if (dropZone.id !== 'bench') {
+            // 이미 있던 고양이는 대기실로
+            if (zoneType !== 'bench') {
                 const existing = dropZone.querySelector('.draggable-source');
-                if (existing) {
-                    document.getElementById('bench').appendChild(existing);
-                    renderCat(existing, 'normal');
-                    existing.classList.remove('shaking');
-                }
+                if (existing) { $('bench').appendChild(existing); resetCatImage(existing); }
             }
-
-            dropZone.appendChild(draggedEl);
-            renderCat(draggedEl, 'normal');
-            draggedEl.classList.remove('shaking');
-
-            // 플레이스홀더 토글
+            dropZone.appendChild(el);
+            resetCatImage(el);
             togglePlaceholders();
+            say(chances > 0 ? '두 칸에 고양이를 놓으면 서열이 낮은 쪽이 하악질합니다.' : '왕관 칸과 뼈다귀 칸에 고양이를 놓으세요.');
+            if (zoneType === 'arena') checkFight();
+            else if (zoneType === 'result') checkWinCondition();
+        }
 
-            // 로직 분기
-            if (zoneType === 'arena') {
-                checkFight();
-            } else if (zoneType === 'result') {
-                checkWinCondition();
+        // 끌기(마우스·터치)와 누르기(터치·키보드)
+        let press = null, ghost = null, swallowClick = false;
+        const zoneOf = node => node && node.closest('.drop-zone, #bench');
+        document.addEventListener('pointerdown', e => {
+            swallowClick = false;
+            const cat = e.target.closest('.draggable-source');
+            if (cat && !done && !isProcessing && e.button === 0) press = { el: cat, x: e.clientX, y: e.clientY };
+        });
+        document.addEventListener('pointermove', e => {
+            if (!press) return;
+            if (!ghost) {
+                if (Math.hypot(e.clientX - press.x, e.clientY - press.y) < 8) return;
+                pick(null);
+                const r = press.el.getBoundingClientRect();
+                ghost = press.el.cloneNode(true);
+                ghost.removeAttribute('id');
+                ghost.classList.add('ghost');
+                ghost.style.width = r.width + 'px'; ghost.style.height = r.height + 'px';
+                document.body.appendChild(ghost);
             }
+            ghost.style.left = e.clientX + 'px'; ghost.style.top = e.clientY + 'px';
+        });
+        function endPress(e) {
+            if (ghost) {
+                ghost.remove(); ghost = null; swallowClick = true;
+                if (e.type === 'pointerup') moveTo(press.el, zoneOf(document.elementFromPoint(e.clientX, e.clientY)));
+            }
+            press = null;
+        }
+        document.addEventListener('pointerup', endPress);
+        document.addEventListener('pointercancel', endPress);
+        document.addEventListener('dragstart', e => e.preventDefault());
+        document.addEventListener('click', e => {
+            if (swallowClick) { swallowClick = false; return; }
+            if (done || isProcessing) return;
+            const cat = e.target.closest('.draggable-source');
+            const zone = zoneOf(e.target);
+            if (picked && zone && zone !== picked.parentElement) moveTo(picked, zone);
+            else if (cat) pick(cat === picked ? null : cat);
+            else pick(null);
+        });
+        document.addEventListener('keydown', e => {
+            if (e.key === 'Escape') pick(null);
+            if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('.draggable-source, .drop-zone')) { e.preventDefault(); e.target.click(); }
+        });
+
+        function addLog(win, lose) {
+            const chip = document.createElement('div');
+            chip.className = 'flex items-center gap-1 bg-slate-100 rounded-lg px-2 py-1 border border-slate-200';
+            chip.innerHTML = `<img class="w-12 h-10 object-contain bg-white rounded" src="${win.img}" alt="${names[win.id]}"><span class="font-black text-slate-700" aria-label="가 더 높음">&gt;</span><img class="w-12 h-10 object-contain bg-white rounded" src="${lose.img}" alt="${names[lose.id]}">`;
+            $('log').appendChild(chip);
         }
 
         function togglePlaceholders() {
@@ -317,30 +279,26 @@
                 const d2 = cats.find(c => c.id === c2.dataset.id);
                 
                 // Strength 낮으면 하악질
-                let loserEl;
+                let loserEl, loserData, winData;
                 if (d1.strength < d2.strength) {
-                    loserEl = c1;
+                    loserEl = c1; loserData = d1; winData = d2;
                 } else {
-                    loserEl = c2;
+                    loserEl = c2; loserData = d2; winData = d1;
                 }
 
-                document.getElementById('msg').textContent = "비교 중...";
+                say("비교 중...");
 
                 setTimeout(() => {
-                    // 하악질 모드로 변경
-                    renderCat(loserEl, 'angry');
+                    loserEl.querySelector('img').src = loserData.angryImg;
                     loserEl.classList.add('shaking');
+                    say(`${names[loserData.id]}가 하악질합니다.`);
 
                     setTimeout(() => {
+                        addLog(winData, loserData);
+                        [c1, c2].forEach(c => { $('bench').appendChild(c); resetCatImage(c); });
                         isProcessing = false;
-                        if (chances === 0) {
-                            const msgEl = document.getElementById('msg');
-                            msgEl.textContent = "기회 종료! 정답 칸에 고양이를 배치하세요.";
-                            msgEl.className = "text-red-500 font-black text-sm animate-bounce";
-                        } else {
-                            document.getElementById('msg').textContent = "고양이를 놓아 비교하세요";
-                        }
-                    }, 800);
+                        say(chances === 0 ? '비교를 모두 썼습니다. 왕관 칸과 뼈다귀 칸에 고양이를 놓으세요.' : '다음에 비교할 두 마리를 놓거나 정답 칸을 채우세요.');
+                    }, 1400);
                 }, 300);
             }
         }
@@ -352,10 +310,12 @@
             const bossCat = bossZone.querySelector('.draggable-source');
             const weakestCat = weakestZone.querySelector('.draggable-source');
 
+            // 두 칸이 모두 채워져야 결과 판정
             if (bossCat && weakestCat) {
                 const bData = cats.find(c => c.id === bossCat.dataset.id);
                 const wData = cats.find(c => c.id === weakestCat.dataset.id);
                 
+                done = true;
                 showResult(bData.strength === 4, wData.strength === 1);
             }
         }
@@ -365,9 +325,10 @@
             const title = document.getElementById('modal-title');
             const icon = document.getElementById('modal-icon');
             const desc = document.getElementById('modal-desc');
-            const container = modal.querySelector('div');
+            const container = modal.querySelector('div'); // border color change
 
             modal.classList.remove('hidden');
+            $('again').focus();
 
             if (isBossCorrect && isWeakestCorrect) {
                 icon.textContent = "🏆";
@@ -381,19 +342,28 @@
                 title.className = "text-4xl font-black text-red-500 mb-2";
                 
                 let failMsg = [];
-                if (!isBossCorrect) failMsg.push("- 대장이 틀렸습니다.");
-                if (!isWeakestCorrect) failMsg.push("- 꼴찌가 틀렸습니다.");
+                if (!isBossCorrect) failMsg.push("대장이 틀렸습니다.");
+                if (!isWeakestCorrect) failMsg.push("꼴찌가 틀렸습니다.");
                 
-                desc.textContent = failMsg.join("\n");
+                const top = cats.find(c => c.strength === 4), low = cats.find(c => c.strength === 1);
+                desc.textContent = failMsg.join("\n") + `\n\n대장은 ${names[top.id]}, 꼴찌는 ${names[low.id]}입니다.`;
                 container.className = "bg-white rounded-3xl p-8 max-w-sm w-full text-center shadow-2xl border-4 border-red-500";
             }
         }
 
+        function resetCatImage(el) {
+            const data = cats.find(c => c.id === el.dataset.id);
+            if (data) el.querySelector('img').src = data.img;
+            el.classList.remove('shaking');
+        }
+
         function updateHearts() {
             const hearts = document.querySelectorAll('.heart-icon');
+            // 4개 기준
             for (let i = 0; i < 4; i++) {
                 if (i >= chances) hearts[3-i].classList.add('heart-lost');
             }
+            $('hearts').setAttribute('aria-label', `남은 비교 ${chances}번`);
         }
 
         function shakeUI(el) {
@@ -403,5 +373,6 @@
 
         init();
     </script>
+<script src="js/common.js?v=22"></script>
 </body>
-</html>
+</html>

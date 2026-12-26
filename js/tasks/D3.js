@@ -121,8 +121,8 @@ class TaskD3 {
     onClick(e) {
         if (this.isProcessing) return;
         const rect = this.canvas.getBoundingClientRect();
-        const mx = e.clientX - rect.left;
-        const my = e.clientY - rect.top;
+        const mx = (e.clientX - rect.left) * (e.target.width / rect.width);
+        const my = (e.clientY - rect.top) * (e.target.height / rect.height);
 
         for (let n of this.nodes) {
             if (mx >= n.x - n.w / 2 && mx <= n.x + n.w / 2 &&

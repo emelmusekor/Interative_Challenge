@@ -1,3 +1,15 @@
+const A1_MAP = {
+    face: { round: 'border-radius:50%;', square: 'border-radius:0%;', oval: 'border-radius:40%; height:140px; top:5px;', triangle: 'clip-path: polygon(50% 0%, 0% 100%, 100% 100%);', heart: 'clip-path: polygon(50% 0%, 100% 35%, 82% 100%, 50% 100%, 18% 100%, 0% 35%);', star: 'clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);', diamond: 'clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);' },
+    eye: { normal: '👀', wink: '😉', glasses: '👓', angry: '😠', surprised: '😲', closed: '😆', teary: '😢' },
+    nose: { small: '👃', long: '🥕', round: '⭕', pointed: '🔺', flat: '➖', pig: '🐽', button: '🔘' },
+    mouth: { smile: '👄', flat: '😐', open: '😮', frown: '☹️', tongue: '😛', zipper: '🤐', mask: '😷' }
+};
+const A1_NAMES = {
+    face: { title: '얼굴', round: '동그란 얼굴', square: '네모 얼굴', oval: '갸름한 얼굴', triangle: '세모 얼굴', heart: '하트 얼굴', star: '별 얼굴', diamond: '마름모 얼굴' },
+    eye: { title: '눈', normal: '👀 보통 눈', wink: '😉 윙크', glasses: '👓 안경', angry: '😠 화난 눈', surprised: '😲 놀란 눈', closed: '😆 감은 눈', teary: '😢 우는 눈' },
+    nose: { title: '코', small: '👃 보통 코', long: '🥕 긴 코', round: '⭕ 둥근 코', pointed: '🔺 뾰족 코', flat: '➖ 납작 코', pig: '🐽 돼지 코', button: '🔘 단추 코' },
+    mouth: { title: '입', smile: '👄 입술', flat: '😐 다문 입', open: '😮 벌린 입', frown: '☹️ 내려간 입', tongue: '😛 메롱', zipper: '🤐 지퍼', mask: '😷 마스크' }
+};
 class TaskA1 {
     constructor() {
         this.container = document.getElementById('task-stage');
@@ -83,13 +95,13 @@ class TaskA1 {
         c.innerHTML = '';
         ['face', 'eye', 'nose', 'mouth'].forEach(part => {
             const div = document.createElement('div');
-            div.innerHTML = `<label style="display:block;font-size:12px;">${part.toUpperCase()}</label>`;
+            div.innerHTML = `<label style="display:block;font-size:12px;">${A1_NAMES[part].title}</label>`;
             const sel = document.createElement('select');
             sel.style.width = "100%";
             this.options[part + 's'].forEach(opt => {
                 const o = document.createElement('option');
                 o.value = opt;
-                o.innerText = opt;
+                o.innerText = A1_NAMES[part][opt];
                 sel.appendChild(o);
             });
             sel.onchange = (e) => {
@@ -111,18 +123,13 @@ class TaskA1 {
 
         // Setup Visual Face for Target
         tVis.innerHTML = '';
-        const map = {
-            'round': 'border-radius:50%;', 'square': 'border-radius:0%;', 'oval': 'border-radius:40%; height:140px; top:5px;', 'triangle': 'clip-path: polygon(50% 0%, 0% 100%, 100% 100%);', 'heart': 'clip-path: polygon(50% 0%, 100% 35%, 82% 100%, 50% 100%, 18% 100%, 0% 35%);', 'star': 'clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);', 'diamond': 'clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);',
-            'normal': '👀', 'wink': '😉', 'glasses': '👓', 'angry': '😠', 'surprised': '😲', 'closed': '😆', 'teary': '😢',
-            'small': '👃', 'long': '🤥', 'round': '🐽', 'pointed': '🐁', 'flat': '👃', 'pig': '🐷', 'button': '🔘',
-            'smile': '👄', 'flat': '😐', 'open': '😮', 'frown': '☹️', 'tongue': '😛', 'zipper': '🤐', 'mask': '😷'
-        };
+        const map = A1_MAP;
 
         tVis.innerHTML = `
-            <div style="position:absolute; width:100%; height:100%; top:0; left:0; background:#ffeaa7; border:2px solid #000; ${map[this.target.face]}"></div>
-            <div style="position:absolute; width:100%; top:40px; text-align:center;">${map[this.target.eye]}</div>
-            <div style="position:absolute; width:100%; top:80px; text-align:center;">${map[this.target.nose]}</div>
-            <div style="position:absolute; width:100%; top:110px; text-align:center;">${map[this.target.mouth]}</div>
+            <div style="position:absolute; width:100%; height:100%; top:0; left:0; background:#ffeaa7; border:2px solid #000; ${map.face[this.target.face]}"></div>
+            <div style="position:absolute; width:100%; top:40px; text-align:center;">${map.eye[this.target.eye]}</div>
+            <div style="position:absolute; width:100%; top:80px; text-align:center;">${map.nose[this.target.nose]}</div>
+            <div style="position:absolute; width:100%; top:110px; text-align:center;">${map.mouth[this.target.mouth]}</div>
         `;
 
         // Handle Memory Constraint
@@ -137,17 +144,12 @@ class TaskA1 {
     }
 
     renderMontage() {
-        const map = {
-            'round': 'border-radius:50%;', 'square': 'border-radius:0%;', 'oval': 'border-radius:40%; height:140px; top:5px;', 'triangle': 'clip-path: polygon(50% 0%, 0% 100%, 100% 100%);', 'heart': 'clip-path: polygon(50% 0%, 100% 35%, 82% 100%, 50% 100%, 18% 100%, 0% 35%);', 'star': 'clip-path: polygon(50% 0%, 61% 35%, 98% 35%, 68% 57%, 79% 91%, 50% 70%, 21% 91%, 32% 57%, 2% 35%, 39% 35%);', 'diamond': 'clip-path: polygon(50% 0%, 100% 50%, 50% 100%, 0% 50%);',
-            'normal': '👀', 'wink': '😉', 'glasses': '👓', 'angry': '😠', 'surprised': '😲', 'closed': '😆', 'teary': '😢',
-            'small': '👃', 'long': '🤥', 'round': '🐽', 'pointed': '🐁', 'flat': '👃', 'pig': '🐷', 'button': '🔘',
-            'smile': '👄', 'flat': '😐', 'open': '😮', 'frown': '☹️', 'tongue': '😛', 'zipper': '🤐', 'mask': '😷'
-        };
+        const map = A1_MAP;
 
-        document.getElementById('p-face').style.cssText = `position:absolute; width:100%; height:100%; top:0; left:0; border:2px solid #000; background:#ffeaa7; ${map[this.selection.face]}`;
-        document.getElementById('p-eye').innerText = map[this.selection.eye];
-        document.getElementById('p-nose').innerText = map[this.selection.nose];
-        document.getElementById('p-mouth').innerText = map[this.selection.mouth];
+        document.getElementById('p-face').style.cssText = `position:absolute; width:100%; height:100%; top:0; left:0; border:2px solid #000; background:#ffeaa7; ${map.face[this.selection.face]}`;
+        document.getElementById('p-eye').innerText = map.eye[this.selection.eye];
+        document.getElementById('p-nose').innerText = map.nose[this.selection.nose];
+        document.getElementById('p-mouth').innerText = map.mouth[this.selection.mouth];
     }
 
     check() {

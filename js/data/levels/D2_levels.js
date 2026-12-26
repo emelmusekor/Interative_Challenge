@@ -27,7 +27,8 @@ window.D2_LEVELS = {
         // "From X, go [Up/Down/Side]..."
 
         // 1. Pick a valid Start Node
-        const allNodes = getAllNodes(root);
+        const allNodes = [];
+        (function walk(n, p) { Object.defineProperty(n, 'parent', { value: p, configurable: true }); allNodes.push(n); n.items.forEach(c => walk(c, n)); })(root, null);
         // Remove root from start if we want to go up?
         // Let's just pick any.
         const startNode = allNodes[Math.floor(Math.random() * allNodes.length)];
@@ -61,10 +62,20 @@ window.D2_LEVELS = {
             }
         }
 
-        const answerName = current.name;
+        let found = [startNode];
+        pathDesc.forEach(step => {
+            const next = new Set();
+            found.forEach(n => {
+                if (step === "부모님") { if (n.parent) next.add(n.parent); }
+                else if (step === "자식") n.items.forEach(c => next.add(c));
+                else if (n.parent) n.parent.items.filter(x => x !== n).forEach(x => next.add(x));
+            });
+            found = [...next];
+        });
+        const answerName = found.map(n => n.name);
         // Construct Question
         // "Find [Start]'s [Path1]'s [Path2]..."
-        let qText = `${startNode.name}의 **${pathDesc.join('의 ')}**를 찾으세요.`;
+        let qText = `${startNode.name}의 <b>${pathDesc.join('의 ')}</b>를 찾으세요.`;
 
         // Pass startNode ID to highlight it?
         return { root, targetName: answerName, question: qText, startId: startNode.id };

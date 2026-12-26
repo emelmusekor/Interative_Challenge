@@ -130,7 +130,7 @@ class TaskB2 {
         const poolCount = document.getElementById('items-pool').children.length;
 
         if (correct === total && wrong === 0 && poolCount === 0) {
-            alert("완벽합니다! 모든 물건을 올르게 분류했습니다.");
+            alert("완벽합니다! 모든 물건을 옳게 분류했습니다.");
             if (this.level < 50) this.loadLevel(this.level + 1);
         } else {
             alert(`아직 정리가 덜 되었거나 틀린게 있습니다.\n맞은 개수: ${correct}/${total}`);

@@ -51,7 +51,7 @@ window.D1_LEVELS = {
             if (multi) target = multi;
         }
 
-        let qText = `${target}에게 선물을 주는 사람을 **모두** 고르세요.`;
+        let qText = `${target}에게 선물을 주는 사람을 모두 고르세요.`;
         const answers = counts[target]; // Array of names
 
         return { people, edges, question: { q: qText, a: answers } };

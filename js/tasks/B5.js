@@ -142,6 +142,28 @@ class TaskB5 {
         });
     }
 
+    bestGap() {
+        let states = new Map([[Array(this.workerCount).fill(0).join(), 0]]);
+        this.tasks.forEach(t => {
+            const next = new Map();
+            states.forEach((_, key) => {
+                const loads = key.split(',').map(Number);
+                for (let i = 0; i < loads.length; i++) {
+                    const l = loads.slice();
+                    l[i] += t.cost;
+                    next.set(l.sort((x, y) => x - y).join(), 0);
+                }
+            });
+            states = next;
+        });
+        let best = Infinity;
+        states.forEach((_, key) => {
+            const l = key.split(',').map(Number);
+            best = Math.min(best, l[l.length - 1] - l[0]);
+        });
+        return best;
+    }
+
     check() {
         const loads = this.workers.map(w => w.load);
         const max = Math.max(...loads);
@@ -152,7 +174,7 @@ class TaskB5 {
             return;
         }
 
-        if (max - min <= 2) {
+        if (max - min <= Math.max(2, this.bestGap())) {
             alert("훌륭합니다! 효율적인 작업 분배입니다. 완료!");
             if (this.level < 50) this.loadLevel(this.level + 1);
         } else {

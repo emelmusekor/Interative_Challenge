@@ -11,7 +11,7 @@ window.B2_LEVELS = {
             'zoo': { label: '동물원', items: ['사자', '호랑이', '기린', '코끼리', '원숭이'] },
             'farm': { label: '농장', items: ['닭', '돼지', '소', '양', '말'] },
             'fruit': { label: '과일', items: ['사과', '바나나', '포도', '수박', '딸기'] },
-            'electronics': { label: '가전제품', items: ['TV', '냉장고', '세탁기', '컴퓨터', '에어컨'] }
+            'electronics': { label: '가전제품', items: ['TV', '청소기', '세탁기', '컴퓨터', '에어컨'] }
         };
 
         const keys = Object.keys(categories);

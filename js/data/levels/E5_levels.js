@@ -28,14 +28,12 @@ window.E5_LEVELS = {
 
         // Generate Training Data (Labeled)
         const training = [];
-        for (let i = 0; i < 8; i++) { // More data
-            const c = colors[Math.floor(Math.random() * 2)];
-            const s = shapes[Math.floor(Math.random() * 2)];
-            // Avoid logic where A is empty if random luck
-            const obj = { color: c, shape: s };
+        for (let i = 0; i < 8; i++) {
+            const obj = { color: colors[i % 2], shape: shapes[Math.floor(i / 2) % 2] };
             obj.group = ruleFunc(obj);
             training.push(obj);
         }
+        training.sort(() => Math.random() - 0.5);
 
         // Generate Test Data (Unlabeled)
         const c = colors[Math.floor(Math.random() * 2)];

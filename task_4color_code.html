@@ -232,6 +232,7 @@
     };
 
     let draggedItem = null;
+    const sent = new Set();
 
     // 초기화
     window.onload = function() {
@@ -310,6 +311,13 @@
         updateStatusUI();
         highlightActiveRow(); // 이동할 때만 하이라이트 적용
         log(`이동: ${prevColor} → ${nextColor} (전송: ${char})`);
+        ['STAR', 'TRAP'].forEach(word => {
+            if (outputString.endsWith(word) && !sent.has(word)) {
+                sent.add(word);
+                log(`✅ ${word} 전송 성공`);
+                alert(sent.size === 2 ? '두 단어를 모두 전송했습니다. 미션 성공!' : `${word} 전송 성공! 처음 상태로 리셋한 뒤 남은 단어도 보내 보세요.`);
+            }
+        });
     }
 
     function updateStatusUI() {
@@ -369,5 +377,6 @@
 
 </script>
 
+<script src="js/common.js?v=22"></script>
 </body>
 </html>

@@ -37,9 +37,10 @@ class TaskD5 {
         };
 
         // Mouse Events for Drag & Drop
-        this.canvas.onmousedown = (e) => this.onMouseDown(e);
-        this.canvas.onmousemove = (e) => this.onMouseMove(e);
-        this.canvas.onmouseup = (e) => this.onMouseUp(e);
+        this.canvas.style.touchAction = 'none';
+        this.canvas.onpointerdown = (e) => { this.canvas.setPointerCapture(e.pointerId); this.onMouseDown(e); };
+        this.canvas.onpointermove = (e) => this.onMouseMove(e);
+        this.canvas.onpointerup = (e) => this.onMouseUp(e);
 
         this.loadLevel(1);
     }
@@ -131,8 +132,8 @@ class TaskD5 {
     getMousePos(e) {
         const rect = this.canvas.getBoundingClientRect();
         return {
-            x: e.clientX - rect.left,
-            y: e.clientY - rect.top
+            x: (e.clientX - rect.left) * (e.target.width / rect.width),
+            y: (e.clientY - rect.top) * (e.target.height / rect.height)
         };
     }
 

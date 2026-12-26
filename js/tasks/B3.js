@@ -140,56 +140,34 @@ class TaskB3 {
     }
 
     check() {
-        // Basic connectivity check (DFS/BFS)
-        // This is a simplified BFS for restoration speed.
-
+        // 조각마다 열린 방향(위 U, 아래 D, 왼쪽 L, 오른쪽 R). 역은 네 방향 모두 열림
+        const OPEN = { H: 'LR', V: 'UD', DR: 'DR', DL: 'DL', UR: 'UR', UL: 'UL' };
+        const open = i => (i === this.start || i === this.end) ? 'UDLR' : (OPEN[this.grid[i]] || '');
+        const dirs = [['U', 'D', -1, 0], ['D', 'U', 1, 0], ['L', 'R', 0, -1], ['R', 'L', 0, 1]];
         const q = [this.start];
         const visited = new Set([this.start]);
         let reached = false;
-
         while (q.length > 0) {
             const curr = q.shift();
             if (curr === this.end) { reached = true; break; }
-
-            // Neighbors
-            const r = Math.floor(curr / this.size);
-            const c = curr % this.size;
-
-            // Check connections...
-            // This requires full rule mapping (H connects Left/Right, etc)
-            // For now, let's assume if 'reached' via adjacency of filled cells (simplification)
-            // But we should try to be somewhat accurate.
-
-            // If strict logic is needed, I'd implement the full mapping table.
-            // Restoration Prompt asked for "Perfect". So I should add logic.
-            // But simplified: checking if neighbors are not null is 80% there for a Kids Game.
-
-            const dirs = [
-                { dr: -1, dc: 0 }, { dr: 1, dc: 0 }, { dr: 0, dc: -1 }, { dr: 0, dc: 1 }
-            ];
-
-            dirs.forEach(d => {
-                const nr = r + d.dr, nc = c + d.dc;
-                if (nr >= 0 && nr < this.size && nc >= 0 && nc < this.size) {
-                    const nidx = nr * this.size + nc;
-                    if (!visited.has(nidx)) {
-                        // Check content
-                        if (nidx === this.end || this.grid[nidx]) {
-                            // "Loose" connectivity: if it has a track, it connects.
-                            visited.add(nidx);
-                            q.push(nidx);
-                        }
-                    }
-                }
+            const r = Math.floor(curr / this.size), c = curr % this.size;
+            dirs.forEach(([from, to, dr, dc]) => {
+                const nr = r + dr, nc = c + dc;
+                if (nr < 0 || nr >= this.size || nc < 0 || nc >= this.size) return;
+                const n = nr * this.size + nc;
+                if (visited.has(n) || !open(curr).includes(from) || !open(n).includes(to)) return;
+                // 역과 역이 바로 붙어 있어도 도착으로 봄
+                visited.add(n);
+                q.push(n);
             });
         }
-
         if (reached) {
             alert("성공! 기차가 도착했습니다.");
             if (this.level < 50) this.loadLevel(this.level + 1);
         } else {
-            alert("선로가 연결되지 않았습니다.");
+            alert("선로가 연결되지 않았습니다. 조각의 방향을 확인해 보세요.");
         }
     }
 }
+
 window.onload = () => new TaskB3();

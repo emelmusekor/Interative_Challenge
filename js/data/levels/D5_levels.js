@@ -58,6 +58,7 @@ window.D5_LEVELS = {
             }
         }
 
+        nodes.forEach((n, i) => { for (let k = 0; k < 300 && nodes.slice(0, i).some(m => Math.hypot(m.x - n.x, m.y - n.y) < 48); k++) { n.x = Math.random() * 500 + 50; n.y = Math.random() * 300 + 50; } });
         return { nodes, edges, start: 0, end: nodeCount - 1 };
     }
 };

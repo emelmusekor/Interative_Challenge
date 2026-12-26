@@ -55,7 +55,8 @@ class TaskE4 {
         this.level = lvl;
         const inp = document.getElementById('lvl-input');
         if (inp) inp.value = lvl;
-        const data = E4_LEVELS.generate(lvl);
+        let data = E4_LEVELS.generate(lvl);
+        for (let k = 0; k < 50 && !data.items.some(it => { const c = data.criteria; return c.mode === 1 ? it.type === c.targetType : c.mode === 2 ? it.type === c.targetType && it.color === c.targetColor : c.mode === 3 ? it.price <= c.targetPrice : it.color === c.targetColor && it.price <= c.targetPrice; }); k++) data = E4_LEVELS.generate(lvl);
         this.items = data.items;
         this.queryText = data.queryText;
         // Eval filter func from string (Security warning in real app, ok here for demo)

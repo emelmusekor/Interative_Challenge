@@ -82,8 +82,8 @@ class TaskE2 {
     onClick(e) {
         const rect = this.mCanvas.getBoundingClientRect();
         const cellSize = 200 / this.size;
-        const c = Math.floor((e.clientX - rect.left) / cellSize);
-        const r = Math.floor((e.clientY - rect.top) / cellSize);
+        const c = Math.floor(((e.clientX - rect.left) * (e.target.width / rect.width)) / cellSize);
+        const r = Math.floor(((e.clientY - rect.top) * (e.target.height / rect.height)) / cellSize);
 
         const idx = r * this.size + c;
         if (idx >= 0 && idx < this.myGrid.length) {
