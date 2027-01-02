@@ -91,7 +91,7 @@
             });
             const put = (a, x, y, q, fixed, z) => {
                 const on = k.picked === a;
-                o += `<g ${fixed ? '' : `data-card="${a}"`} ${z ? `data-in="${z}"` : ''} transform="translate(${x} ${y})" aria-label="${name(a)}">` + A.ink(A.r(-q / 2, -q / 2 + 4, q, q, 9, '#1d2a38', 'stroke="none"') + A.r(-q / 2, -q / 2, q, q, 9, fixed ? '#dfeaf2' : on ? '#ffe27a' : '#fff', `stroke-width="${on ? 5 : 3}"`)) + A.at(0, -q * .09, A.animal(a), q / 138) + k.text(0, q * .38, name(a), { size: Math.max(13, q * .165) }) + '</g>';
+                o += `<g ${fixed ? '' : `data-card="${a}"`} ${z ? `data-in="${z}"` : ''} transform="translate(${x} ${y})" aria-label="${name(a)}">` + A.ink(A.r(-q / 2, -q / 2 + 4, q, q, 9, '#1d2a38', 'stroke="none"') + A.r(-q / 2, -q / 2, q, q, 9, fixed ? '#dfeaf2' : on ? '#ffe27a' : '#fff', `stroke-width="${on ? 5 : 3}"`)) + A.at(0, -q * .09, A.animal(a), q / 138) + k.text(0, q * .38, name(a), { size: Math.min(Math.max(13, q * .165), (q - 3) / name(a).length) }) + '</g>';
             };
             (d.pair ? [0, 1, 2, 3] : Z).forEach(z => {
                 const list = d.seed.filter(x => x[1] === z).map(x => [x[0], 1]).concat(d.cards.filter(a => s.in[a] === z).map(a => [a, 0]));

@@ -121,7 +121,7 @@ const curriculumData = {
             "title": "등교 준비 작전",
             "desc": "'학교 가기'라는 큰 미션을 '세수하기', '옷 입기', '가방 챙기기' 등 작은 단계로 쪼개어 체크리스트를 만듭니다."
         },
-        "gameLink": "task_checklist.html"
+        "gameLink": "task_field.html"
     },
     "C2": {
         "id": "C2",

@@ -10,7 +10,7 @@
     const INK = '#1d2a38', RED = '#d92d20';
     const CELLS = {
         A1: ['몽타주 만들기', 'task_montage.html'], A2: ['외계인 나누기', 'task_galaxy_zoo.html'], A3: ['미로 탈출', 'task_maze.html'], A4: ['얇은 얼음 찾기', 'task_thin_ice.html'], A5: ['별 사진 찍기', 'task_photo.html'],
-        B1: ['요리 순서 외우기', 'task_recipe.html'], B2: ['상자에 나눠 담기', 'task_checklist.html'], B3: ['통신 규칙 바꾸기', 'task_4color_code.html'], B4: ['블록 순서 고치기', 'task_debugging.html'], B5: ['로봇에게 일 나누기', 'task_cleaning.html'],
+        B1: ['요리 순서 맞추기', 'task_recipe.html'], B2: ['밭 나누기', 'task_field.html'], B3: ['통신 규칙 바꾸기', 'task_4color_code.html'], B4: ['블록 순서 고치기', 'task_debugging.html'], B5: ['로봇에게 일 나누기', 'task_cleaning.html'],
         C1: ['음파로 목표 찾기', 'task_ocean_sonar.html'], C2: ['끼리끼리 묶기', 'task_grouping.html'], C3: ['암호 풀기', 'task_cipher.html'], C4: ['OX 계산 판별', 'task_ox_quiz.html'], C5: ['글자 압축하기', 'task_three_lines.html'],
         D1: ['마니또 찾기', 'task_manito.html'], D2: ['가계도 읽기', 'task_family_tree.html'], D3: ['먹이사슬 읽기', 'task_food_chain.html'], D4: ['집 전선 잇기', 'task_connect.html'], D5: ['장난감 교환 길', 'task_toy_trader.html'],
         E1: ['날씨 준비물', 'task_weather.html'], E2: ['영화 역할 뽑기', 'task_role_play.html'], E3: ['초록불에 누르기', 'task_class_rule.html'], E4: ['구슬 갈림판', 'task_marble.html'], E5: ['무지개 주스', 'task_fruit_juice.html']
