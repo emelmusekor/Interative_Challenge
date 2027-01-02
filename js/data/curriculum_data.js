@@ -153,7 +153,7 @@ const curriculumData = {
             "title": "가계도 그리기",
             "desc": "우리 가족과 친척들의 관계를 선으로 이어보고, 나와 가장 가까운 촌수를 알아봅니다."
         },
-        "gameLink": "task_family_tree.html"
+        "gameLink": "task_bridges.html"
     },
     "E2": {
         "id": "E2",
@@ -205,7 +205,7 @@ const curriculumData = {
             "title": "기차 선로 관리자 (Train Master)",
             "desc": "기차가 충돌하지 않고 색깔에 맞는 역으로 가도록 선로 스위치의 방향 규칙(Rule)을 설계합니다."
         },
-        "gameLink": "task_4color_code.html"
+        "gameLink": "task_train_master.html"
     },
     "C3": {
         "id": "C3",
@@ -253,7 +253,7 @@ const curriculumData = {
             "title": "평화로운 학급 헌법",
             "desc": "친구의 물건을 빌릴 때는 어떻게 해야 하는지, 싸웠을 때는 어떻게 화해할지 우리 반의 헌법을 만듭니다."
         },
-        "gameLink": "task_class_rule.html"
+        "gameLink": "task_chain.html"
     },
 
     // ==================================================================================
@@ -421,6 +421,6 @@ const curriculumData = {
             "title": "이어달리기 전략 회의",
             "desc": "우리 팀이 이어달리기에서 이기기 위해 누가 어디서 뛰고, 바통을 어떻게 넘겨줄지 작전을 짭니다."
         },
-        "gameLink": "task_fruit_juice.html"
+        "gameLink": "task_band.html"
     }
 };

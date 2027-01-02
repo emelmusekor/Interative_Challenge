@@ -124,5 +124,8 @@ g[data-tap]:focus-visible, g[data-card]:focus-visible, g[data-slot]:focus-visibl
 .marks .ring { fill: none; stroke: #d92d20; stroke-width: 11; stroke-linecap: round; stroke-dasharray: 1 1; animation: ring .6s ease-out; }
 @keyframes ring { from { stroke-dashoffset: 1; } to { stroke-dashoffset: 0; } }
 .marks .wrong > rect, .marks .wrong > circle { fill: none; stroke: #d92d20; stroke-width: 6; stroke-dasharray: 12 8; stroke-linecap: round; }
+.marks .wrong > .look0 { stroke: #1d2a38; stroke-width: 10; stroke-dasharray: none; }
+.marks .wrong > .look { stroke: #ffe27a; stroke-width: 5; stroke-dasharray: none; }
+.marks .num { fill: #ffe27a; stroke: #1d2a38; stroke-width: 3; }
 .marks .wrong path { fill: none; stroke-linecap: round; }
 .stage { touch-action: none; }

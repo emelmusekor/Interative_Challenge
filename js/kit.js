@@ -10,10 +10,10 @@
     const INK = '#1d2a38', RED = '#d92d20';
     const CELLS = {
         A1: ['몽타주 만들기', 'task_montage.html'], A2: ['외계인 나누기', 'task_galaxy_zoo.html'], A3: ['미로 탈출', 'task_maze.html'], A4: ['얇은 얼음 찾기', 'task_thin_ice.html'], A5: ['별 사진 찍기', 'task_photo.html'],
-        B1: ['요리 순서 맞추기', 'task_recipe.html'], B2: ['밭 나누기', 'task_field.html'], B3: ['통신 규칙 바꾸기', 'task_4color_code.html'], B4: ['블록 순서 고치기', 'task_debugging.html'], B5: ['로봇에게 일 나누기', 'task_cleaning.html'],
-        C1: ['음파로 목표 찾기', 'task_ocean_sonar.html'], C2: ['끼리끼리 묶기', 'task_grouping.html'], C3: ['암호 풀기', 'task_cipher.html'], C4: ['OX 계산 판별', 'task_ox_quiz.html'], C5: ['글자 압축하기', 'task_three_lines.html'],
-        D1: ['마니또 찾기', 'task_manito.html'], D2: ['가계도 읽기', 'task_family_tree.html'], D3: ['먹이사슬 읽기', 'task_food_chain.html'], D4: ['집 전선 잇기', 'task_connect.html'], D5: ['장난감 교환 길', 'task_toy_trader.html'],
-        E1: ['날씨 준비물', 'task_weather.html'], E2: ['영화 역할 뽑기', 'task_role_play.html'], E3: ['초록불에 누르기', 'task_class_rule.html'], E4: ['구슬 갈림판', 'task_marble.html'], E5: ['무지개 주스', 'task_fruit_juice.html']
+        B1: ['요리 순서 맞추기', 'task_recipe.html'], B2: ['밭 나누기', 'task_field.html'], B3: ['기차 선로 관리자', 'task_train_master.html'], B4: ['로봇 명령 고치기', 'task_debugging.html'], B5: ['로봇에게 일 나누기', 'task_cleaning.html'],
+        C1: ['음파로 보물 찾기', 'task_ocean_sonar.html'], C2: ['끼리끼리 묶기', 'task_grouping.html'], C3: ['암호 풀기', 'task_cipher.html'], C4: ['수족관 그림과 기사', 'task_ox_quiz.html'], C5: ['구슬 줄 줄이기', 'task_three_lines.html'],
+        D1: ['마니또 찾기', 'task_manito.html'], D2: ['꼭 필요한 다리만', 'task_bridges.html'], D3: ['먹이그물 그리기', 'task_food_chain.html'], D4: ['집 전선 잇기', 'task_connect.html'], D5: ['장난감 교환 길', 'task_toy_trader.html'],
+        E1: ['날씨 보고 준비물 챙기기', 'task_weather.html'], E2: ['로봇 극단 역할 정하기', 'task_role_play.html'], E3: ['신호와 반응 잇기', 'task_chain.html'], E4: ['구슬 갈림판', 'task_marble.html'], E5: ['로봇 악단 만들기', 'task_band.html']
     };
     const ORDER = [1, 2, 3, 4, 5].flatMap(r => ['A', 'B', 'C', 'D', 'E'].map(c => c + r));
     const KEY = 'ic_kit_v1';
@@ -49,10 +49,12 @@
         });
         return out;
     }
-    /* 가운데를 기준으로 쓰는 글. w를 주면 그 너비에서 줄을 바꾼다 */
+    /* 가운데를 기준으로 쓰는 글. w를 주면 그 너비에서 줄을 바꾸고, fit을 주면 그 너비에 들어오도록 글자를 줄인다 */
     function text(x, y, str, o) {
         o = o || {};
-        const size = o.size || 20, lh = size * (o.lh || 1.3);
+        let size = o.size || 20;
+        if (o.fit) { const w = Math.max(...String(str).split('\n').map(s => width(s, size, o.weight))); if (w > o.fit) size = Math.floor(size * o.fit / w * 10) / 10; }
+        const lh = size * (o.lh || 1.3);
         const lines = o.w ? wrap(str, o.w, size, o.weight) : String(str).split('\n');
         const y0 = y - (o.top ? 0 : (lines.length - 1) * lh / 2) + size * .36;
         return `<text font-size="${size}" fill="${o.fill || INK}" text-anchor="${o.at || 'middle'}" ${o.weight ? `style="font-weight:${o.weight}"` : ''} stroke="none" ${o.more || ''}>` +
@@ -102,6 +104,7 @@
             text, key, wrap, josa, esc,
             bg: c => `<rect x="-3000" y="-3000" width="7000" height="7000" fill="${c}"/>`,
             $: s => svg.querySelector(s),
+            note: s => { note = s; },   /* 방금 한 일에 대한 한 줄. 다음에 누를 때까지 아래 줄에 보인다 */
             redraw,
             wait: ms => k.tween(ms, () => { }),
             tween(ms, fn) {
@@ -195,6 +198,12 @@
             let s = '';
             list.forEach(m => {
                 const r = m.r || 36;
+                /* see: 틀린 곳이 아니라 살펴볼 곳. 노란 고리와 번호로 보여 준다 */
+                if (m.see) {
+                    s += `<circle class="look0" cx="${m.x}" cy="${m.y}" r="${r}"/><circle class="look" cx="${m.x}" cy="${m.y}" r="${r}"/>`;
+                    if (m.see.trim()) s += `<g transform="translate(${clamp(m.x + r * .72, 16, W - 16)} ${clamp(m.y - r * .72, 16, H - 16)})"><circle class="num" r="13"/>${text(0, 0, m.see, { size: 16 })}</g>`;
+                    return;
+                }
                 s += m.w ? `<rect x="${m.x - m.w / 2}" y="${m.y - m.h / 2}" width="${m.w}" height="${m.h}" rx="12"/>` : `<circle cx="${m.x}" cy="${m.y}" r="${r}"/>`;
                 const bx = m.x + (m.w ? m.w / 2 : r * .72), by = m.y - (m.w ? m.h / 2 : r * .72);
                 s += `<g transform="translate(${clamp(bx, 16, W - 16)} ${clamp(by, 16, H - 16)})"><circle r="14" style="fill:${RED};stroke:#fff;stroke-width:3;stroke-dasharray:none"/><path d="M-5-5L5 5M5-5L-5 5" style="stroke:#fff;stroke-width:4;stroke-dasharray:none"/></g>`;

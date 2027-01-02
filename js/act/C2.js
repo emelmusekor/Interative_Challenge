@@ -3,6 +3,7 @@
     'use strict';
     const LEG = Object.fromEntries(Object.entries(Art.ANIMAL).map(([k, v]) => [k, v[1]]));
     const name = a => Art.ANIMAL[a][0];
+    const plate = q => Math.max(12.5, q * .165);
     const fur = ['cat', 'dog', 'rabbit', 'mouse', 'bear', 'squirrel', 'fox'], feather = ['sparrow', 'duck', 'hen', 'hawk', 'heron', 'owl', 'penguin'];
     const bug = ['butterfly', 'bee', 'ladybug', 'beetle', 'grasshopper', 'dragonfly'], shell = ['turtle', 'snail', 'crab'], sea = ['fish', 'shark', 'whale', 'octopus'];
     const wing = feather.concat(bug), egg = feather.concat(bug, ['frog', 'turtle', 'fish', 'spider', 'snail', 'octopus']);
@@ -89,17 +90,17 @@
                     `<g pointer-events="none" fill="none">${oval(x, y, rx, ry, T, `stroke="#1d2a38" stroke-width="${T ? 15 : 20}"`)}${oval(x, y, rx, ry, T, `stroke="${c}" stroke-width="${T ? 9 : 13}"`)}${oval(x, y, rx, ry, T, `stroke="#fff" stroke-width="${T ? 9 : 13}" stroke-dasharray="14 46"`)}</g>` +
                     tag(x, y - ry, d.label || k.won ? RULE[d.rule].g[i][0] : '?', ['#1f6fa8', '#b3261e', '#1b7f45', '#7d3c98'][i], k, T ? 16 : 22);
             });
-            const put = (a, x, y, q, fixed, z) => {
+            const put = (a, x, y, q, w, fixed, z) => {
                 const on = k.picked === a;
-                o += `<g ${fixed ? '' : `data-card="${a}"`} ${z ? `data-in="${z}"` : ''} transform="translate(${x} ${y})" aria-label="${name(a)}">` + A.ink(A.r(-q / 2, -q / 2 + 4, q, q, 9, '#1d2a38', 'stroke="none"') + A.r(-q / 2, -q / 2, q, q, 9, fixed ? '#dfeaf2' : on ? '#ffe27a' : '#fff', `stroke-width="${on ? 5 : 3}"`)) + A.at(0, -q * .09, A.animal(a), q / 138) + k.text(0, q * .38, name(a), { size: Math.min(Math.max(13, q * .165), (q - 3) / name(a).length) }) + '</g>';
+                o += `<g ${fixed ? '' : `data-card="${a}"`} ${z ? `data-in="${z}"` : ''} transform="translate(${x} ${y})" aria-label="${name(a)}">` + A.ink(A.r(-w / 2, -q / 2 + 4, w, q, 9, '#1d2a38', 'stroke="none"') + A.r(-w / 2, -q / 2, w, q, 9, fixed ? '#dfeaf2' : on ? '#ffe27a' : '#fff', `stroke-width="${on ? 5 : 3}"`)) + A.at(0, -plate(q) * .62, A.animal(a), (q - plate(q) * 1.3 - 6) / 104) + k.text(0, q / 2 - 4 - plate(q) * .52, name(a), { size: plate(q), fit: w - 7 }) + '</g>';
             };
             (d.pair ? [0, 1, 2, 3] : Z).forEach(z => {
                 const list = d.seed.filter(x => x[1] === z).map(x => [x[0], 1]).concat(d.cards.filter(a => s.in[a] === z).map(a => [a, 0]));
-                list.forEach(([a, f], i) => { const [x, y, q] = cell(d, k, z, i, list.length); put(a, x, y, q, f, z); });
+                list.forEach(([a, f], i) => { const [x, y, q, w] = cell(d, k, z, i, list.length); put(a, x, y, q, w, f, z); });
             });
             const left = d.cards.filter(a => s.in[a] === null);
             o += `<g data-slot="tray" aria-label="카드 놓는 자리">${A.r(...g.tray, 12, '#a86d32')}</g>`;
-            left.forEach(a => { const [x, y, q] = home(d, k, s, a); put(a, x, y, q); });
+            left.forEach(a => { const [x, y, q, w] = home(d, k, s, a); put(a, x, y, q, w); });
             return o;
         },
         check(s, d, k) {
@@ -112,8 +113,8 @@
             };
             return {
                 ok: false, text: `카드 ${bad.length}장이 다른 곳에 있어요.`, marks: bad.map((a, i) => {
-                    const z = s.in[a], list = d.seed.filter(x => x[1] === z).map(x => x[0]).concat(d.cards.filter(c => s.in[c] === z)), [x, y, q] = cell(d, k, z, list.indexOf(a), list.length);
-                    return { x, y, w: q + 10, h: q + 10, text: i ? '' : why(a) };
+                    const z = s.in[a], list = d.seed.filter(x => x[1] === z).map(x => x[0]).concat(d.cards.filter(c => s.in[c] === z)), [x, y, q, w] = cell(d, k, z, list.indexOf(a), list.length);
+                    return { x, y, w: w + 10, h: q + 10, text: i ? '' : why(a) };
                 })
             };
         }
@@ -149,16 +150,20 @@
             else if (z === 3) [cx, cy, w, h] = T ? [195, 196, 78, 190] : [410, 250, 150, 300];
             else [cx, cy, w, h] = T ? [z === 1 ? 62 : 328, 200, 86, 190] : [z === 1 ? 192 : 628, 254, 150, 270];
         } else { const [x, y, rx, ry] = g.hoops[zones(d).indexOf(z)]; cx = x; cy = y + (T ? 7 : 8); w = rx * (T ? 1.84 : 1.5); h = T ? ry * 2 - 34 : ry * 1.42; }
+        /* 작은 화면에서는 긴 이름이 들어가도록 카드를 옆으로 넓힌다 */
         let best = null;
-        for (let c = 1; c <= n; c++) { const r = Math.ceil(n / c), q = Math.min(w / c, h / r) - 6; if (!best || q > best[0]) best = [q, c, r]; }
-        const [, c, r] = best, q = Math.min(best[0], T ? 74 : 112), row = Math.floor(i / c), inRow = row === r - 1 ? n - c * (r - 1) : c;
-        return [cx + (i % c - (inRow - 1) / 2) * (q + 6), cy + (row - (r - 1) / 2) * (q + 6), q];
+        for (let c = 1; c <= n; c++) {
+            const r = Math.ceil(n / c), q = Math.min(w / c - 6, h / r - 6, T ? 74 : 112), m = T ? Math.max(q, Math.min(w / c - 6, q * 1.5)) : q, v = q + (m - q) * .3;
+            if (!best || v > best[0]) best = [v, c, r, q, m];
+        }
+        const [, c, r, q, m] = best, row = Math.floor(i / c), inRow = row === r - 1 ? n - c * (r - 1) : c;
+        return [cx + (i % c - (inRow - 1) / 2) * (m + 6), cy + (row - (r - 1) / 2) * (q + 6), q, m];
     }
     function mid(d, k, z) { const q = cell(d, k, z, 0, 1); return [q[0], q[1]]; }
     /* 아직 놓지 않은 카드의 자리. 카드를 빼도 다른 카드가 움직이지 않는다 */
     function home(d, k, s, a) {
         const T = k.tall, n = d.cards.length, i = d.cards.indexOf(a), c = T ? Math.ceil(n / 2) : n, q = T ? Math.min(66, 366 / c - 6) : Math.min(96, 976 / c - 8), g = geo(d, k).tray;
         const row = T ? Math.floor(i / c) : 0, inRow = T && row === 1 ? n - c : c;
-        return [g[0] + g[2] / 2 + (i % c - (inRow - 1) / 2) * (q + 6), T ? g[1] + 38 + row * 69 : g[1] + g[3] / 2 - 1, q];
+        return [g[0] + g[2] / 2 + (i % c - (inRow - 1) / 2) * (q + 6), T ? g[1] + 38 + row * 69 : g[1] + g[3] / 2 - 1, q, q];
     }
 })();
