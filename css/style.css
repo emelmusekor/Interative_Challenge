@@ -189,3 +189,41 @@ p.subtitle {
         grid-template-columns: 100px repeat(5, 200px);
     }
 }
+
+/* 태블릿 가로에서 25칸이 한 화면에, 칸마다 바로 해 보는 단추 */
+body{word-break:keep-all}
+.data-cell{padding:0;gap:0;cursor:default}
+.data-cell:hover{transform:none}
+.data-cell .info{flex:1;display:flex;flex-direction:column;gap:4px;padding:10px 10px 8px 14px;text-decoration:none;color:inherit}
+.data-cell .play{display:flex;align-items:center;min-height:44px;padding:0 8px 0 14px;border-top:1px solid var(--border-color);font-weight:800;font-size:15px;text-decoration:none;color:#14532d;background:#eefaf1}
+.data-cell .play:hover{background:#dcf5e3}
+@media (max-width:1280px){
+  body{padding:10px}
+  header{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:center;gap:4px 14px;margin-bottom:8px}
+  h1{font-size:1.4rem;margin:0}
+  p.subtitle{font-size:14px;margin:0}
+  .matrix-container{grid-template-columns:74px repeat(5,minmax(0,1fr));gap:6px;padding:0;overflow:visible}
+  .header-cell{padding:6px 4px;gap:4px;border-radius:8px;font-size:15px;box-shadow:none}
+  .matrix-container>.header-cell:not(.process-cell){flex-direction:row;min-height:32px}
+  .header-cell .icon{width:20px;height:20px}
+  .process-cell{justify-content:center;padding-top:6px}
+  .process-cell svg{width:24px;height:24px;margin:0}
+  .child-term{display:none}
+  .term{font-size:16px;line-height:1.25}
+  .desc{font-size:13px;line-height:1.35}
+  .data-cell .play{font-size:14px;padding-left:12px}
+  .data-cell .info{padding:7px 8px 6px 12px}
+}
+@media (max-width:700px){
+  .matrix-container{grid-template-columns:1fr}
+  .corner-cell,.matrix-container>.header-cell:not(.process-cell){display:none}
+  .process-cell{flex-direction:row;min-height:44px;margin-top:8px;font-size:18px}
+  .desc{font-size:15px}
+  .term::before{display:block;font-size:13px;font-weight:700;color:#475467}
+  .col-A .term::before{content:"데이터 관찰"}
+  .col-B .term::before{content:"순차 논리"}
+  .col-C .term::before{content:"패턴과 규칙"}
+  .col-D .term::before{content:"네트워크"}
+  .col-E .term::before{content:"시스템"}
+  .data-cell .play{font-size:16px}
+}

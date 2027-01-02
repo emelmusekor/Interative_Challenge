@@ -385,3 +385,12 @@ canvas {
     outline: none;
     border-color: var(--primary);
 }
+/* 칸 안내 첫 화면에 활동 단추 */
+.content-text{word-break:keep-all;font-size:1.1rem}
+.nav-bar .back-btn{min-height:44px}
+.hero{padding:44px 20px 22px;box-shadow:none;border-radius:12px;margin-bottom:16px}
+.hero .hero-icon{width:52px;height:52px;margin-bottom:8px}
+.hero .hero-icon svg{width:32px;height:32px}
+.hero h1{word-break:keep-all}
+.hero .game-btn{background:#fff;color:#111827;box-shadow:none;margin:16px 0 0;min-height:48px;font-size:1.25rem;line-height:28px;border-radius:10px}
+.section{border-radius:12px;padding:18px 20px;margin-bottom:14px}
