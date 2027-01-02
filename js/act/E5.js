@@ -84,7 +84,7 @@
             const cut = inner(d, s.on).filter(z => z[2] < 0 && z.includes(out)).sort((a, b) => a[2] - b[2])[0];
             if (!cut) return { ok: false, text, marks: [box(out, '이 로봇을 다른 로봇으로 바꾸면 점수가 올라가요.')] };
             const [x, y] = tags(d, g)[d.link.indexOf(cut)], mate = cut[0] === out ? cut[1] : cut[0];
-            return { ok: false, text, marks: [box(out, `${J(nm(mate), '와/과')} 함께 뽑아서 ${-cut[2]}점을 뺐어요. 다른 로봇으로 바꿔 보세요.`), { x, y, r: k.tall ? 22 : 32, see: ' ' }] };
+            return { ok: false, text, marks: [box(out, `${J(nm(mate), '과/와')} 함께 뽑아서 ${-cut[2]}점을 뺐어요. 다른 로봇으로 바꿔 보세요.`), { x, y, r: k.tall ? 22 : 32, see: ' ' }] };
         }
     });
     /* 뽑은 로봇의 점수를 적는 점수판 */

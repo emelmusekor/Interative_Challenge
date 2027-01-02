@@ -89,8 +89,13 @@
             const g = geo(d, k), bad = d.job.map((_, j) => j).filter(j => !can(d, s.put[j], j));
             if (!bad.length) return { ok: true, text: `로봇 ${d.job.length}대가 저마다 잘하는 역할을 맡았어요.` };
             const at = i => { const j = s.put.indexOf(i), h = g.h - g.sign - 6; if (j < 0) { const [x, y] = g.seat(i); return [x, y + g.sh * .35]; } const [x, y] = g.slot(j); return [x, y + g.sign + 4 + h * .35]; };
-            const marks = bad.map((j, m) => { const i = s.put[j], no = d.job[j][1].find(z => !d.bot[i].includes(z)), [x, y] = at(i); return { x, y, r: g.rs * 60, text: m ? '' : `${J(name(d, i), '은/는')} ${SKILL[no][3]}. 노란 동그라미 로봇은 할 수 있어요.` }; });
-            d.bot.forEach((_, i) => { if (can(d, i, bad[0]) && !bad.includes(s.put.indexOf(i))) { const [x, y] = at(i); marks.push({ x, y, r: g.rs * 62, see: ' ' }); } });
+            /* 첫째로 틀린 역할을 할 수 있는 로봇. 제자리에 잘 선 로봇과 쉬는 로봇에는 노란 동그라미를 친다 */
+            const able = d.bot.map((_, i) => i).filter(i => can(d, i, bad[0])), free = able.filter(i => !bad.includes(s.put.indexOf(i)));
+            const marks = bad.map((j, m) => {
+                const i = s.put[j], no = d.job[j][1].find(z => !d.bot[i].includes(z)), [x, y] = at(i);
+                return { x, y: y - g.rs * 8, r: g.rs * 56, down: k.tall ? 34 : 62, text: m ? '' : `${J(name(d, i), '은/는')} ${SKILL[no][3]}. ${free.length ? '노란 동그라미 로봇은 할 수 있어요.' : name(d, able[0]) + '에게 맡겨 보세요.'}` };
+            });
+            free.forEach(i => { const [x, y] = at(i); marks.push({ x, y: y - g.rs * 8, r: g.rs * 57, see: ' ' }); });
             return { ok: false, text: `재주가 맞지 않는 역할이 ${bad.length}개 있어요.`, marks };
         }
     });

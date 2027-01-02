@@ -95,7 +95,7 @@
             if (!bad.length) return { ok: true, text: `${d.parts.length}군데가 사진과 모두 같아요.`, ring: [geo(d, k).mine[0], geo(d, k).mine[1], geo(d, k).mine[2] * .53, geo(d, k).mine[3] * .5] };
             const g = geo(d, k), f = g.face, e = GAP[s.v.gap === undefined ? 1 : s.v.gap];
             const spot = { hair: [0, -80, 34], brow: [-e, -40, 24], eye: [e, -10, 24], nose: [0, 14, 22], mouth: [0, 48, 30], glass: [0, -9, 34], mole: s.v.mole === undefined ? [0, 0] : SPOT[s.v.mole].concat(18), gap: [0, -10, 26], wide: [0, 48, 36], ear: [s.v.ear === 1 ? -84 : 84, 30, 22] };
-            return { ok: false, text: bad.length === 1 ? '한 군데가 사진과 달라요.' : `${bad.length}군데가 사진과 달라요.`, marks: bad.map((p, i) => ({ x: g.mine[0] + spot[p][0] * f, y: g.mine[1] + (spot[p][1] - 14) * f, r: Math.max(15, spot[p][2] * f), text: i ? '' : why[p](s.v[p], d.want[p]) })) };
+            return { ok: false, text: bad.length === 1 ? '한 군데가 사진과 달라요.' : `${bad.length}군데가 사진과 달라요.`, marks: bad.map((p, i) => ({ x: g.mine[0] + spot[p][0] * f, y: g.mine[1] + (spot[p][1] - 14) * f, r: Math.max(15, spot[p][2] * f), down: spot[p][1] > 0 ? 0 : undefined, text: i ? '' : why[p](s.v[p], d.want[p]) })) };
         }
     });
     function thumb(p, v, d, s, k) {

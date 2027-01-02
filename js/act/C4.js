@@ -33,7 +33,7 @@
         more(d, q, want) { const [a, b] = q.take(COLORS, 2), x = fish(d, z => z.fish === a), y = fish(d, z => z.fish === b); return x.length && y.length && x.length > y.length === want && { t: `${FISH[a][0]} 물고기가 ${FISH[b][0]} 물고기보다 많아요.`, why: `${FISH[a][0]} 물고기는 ${x.length}마리, ${FISH[b][0]} 물고기는 ${y.length}마리예요.`, see: x.concat(y) }; },
         exist(d, q, want) { const no = q.yes(.5), a = q.pick(['crab', 'star', 'octopus', 'turtle', 'jelly']), here = one(d, a); return !!here === (no ? !want : want) && { t: no ? `${J(LIVE[a][0], '은/는')} 없어요.` : `${J(LIVE[a][0], '이/가')} 있어요.`, why: here ? `여기에 ${J(LIVE[a][0], '이/가')} 있어요.` : `그림 어디에도 ${J(LIVE[a][0], '이/가')} 없어요.`, see: here ? [here] : [] }; },
         side(d, q, want) { const [a, b] = q.take(d.items.filter(z => !z.fish), 2); if (!b || Math.abs(a.x - b.x) < .28) return null; const real = a.x < b.x ? 'l' : 'r', s = want ? real : real === 'l' ? 'r' : 'l'; return { t: `${J(a.name, '은/는')} ${b.name}의 ${SIDE[s]}에 있어요.`, why: `${J(a.name, '은/는')} ${b.name}의 ${SIDE[real]}에 있어요.`, see: [a, b] }; },
-        high(d, q, want) { const [a, b] = q.take(d.items.filter(z => !z.fish), 2); return b && a.row !== b.row && a.row < b.row === want && { t: `${J(a.name, '이/가')} ${b.name}보다 위에 있어요.`, why: `${J(a.name, '이/가')} ${b.name}보다 아래에 있어요.`, see: [a, b] }; },
+        high(d, q, want) { const [a, b] = q.take(d.items.filter(z => !z.fish), 2); return b && a.row !== b.row && a.row < b.row === want && { t: `${J(a.name, '이/가')} ${b.name}보다 위에 있어요.`, why: `${J(a.name, '이/가')} ${b.name}보다 ${want ? '위' : '아래'}에 있어요.`, see: [a, b] }; },
         big(d, q, want) { const z = fish(d, v => v.big)[0], a = want ? z.fish : q.pick(COLORS.filter(v => v !== z.fish)); return { t: `가장 큰 물고기는 ${FISH[a][0]} 물고기예요.`, why: `가장 큰 물고기는 ${FISH[z.fish][0]} 물고기예요.`, see: [z] }; },
         dir(d, q, want) { const s = fish(d)[0].look, no = fish(d, z => z.look !== s); return want ? !no.length && { t: `물고기는 모두 ${SIDE[s]}을 보고 있어요.`, why: `모두 ${SIDE[s]}을 보고 있어요.`, see: fish(d) } : no.length > 0 && no.length < 3 && { t: `물고기는 모두 ${SIDE[s]}을 보고 있어요.`, why: '반대쪽을 보는 물고기가 있어요.', see: no }; },
         all(d, q, want) { const a = q.pick(COLORS), g = fish(d, z => z.fish === a), no = g.filter(z => !z.stripe); return g.length > 1 && no.length < g.length && !no.length === want && { t: `${FISH[a][0]} 물고기는 모두 줄무늬가 있어요.`, why: want ? `${FISH[a][0]} 물고기 ${g.length}마리에 모두 줄무늬가 있어요.` : '줄무늬가 없는 물고기가 있어요.', see: want ? g : no, tag: a }; }
@@ -99,11 +99,17 @@
         check(s, d, k) {
             const g = geo(d, k), bad = d.say.map((_, i) => i).filter(i => s.a[i] !== d.say[i].v);
             if (!bad.length) { const no = d.say.filter(z => z.v === 'x').length; return { ok: true, text: `틀린 문장 ${no}개를 모두 찾았어요.${d.q ? ' 알 수 없는 문장도 모두 골랐어요.' : ''}` }; }
-            const marks = bad.map((i, n) => { const [x, y, w, h] = g.row(i); return { x: x + w / 2, y: y + h / 2, w: w + 4, h: h - 4, text: n ? '' : d.say[i].why }; }), z = d.say[bad[0]];
+            const marks = bad.map((i, n) => { const [x, y, w, h] = g.row(i); return { x: x + w / 2, y: y + h / 2, w: w + 4, h: h - 4, ...(n ? {} : water(d, k)), text: n ? '' : d.say[i].why !== d.say[i].t ? d.say[i].why : d.say[i].count ? `번호를 붙인 물고기를 세어 보세요. ${d.say[i].see.length}마리예요.` : '그림과 맞는 문장이에요. 동그라미 친 곳을 보세요.' }; }), z = d.say[bad[0]];
             z.see.forEach((id, n) => { const it = one(d, id), [x, y] = g.at(it); marks.push({ x, y, r: g.u * (it.big ? 62 : 46), see: z.count ? String(n + 1) : ' ' }); });
-            return { ok: false, text: bad.length > 1 ? `${bad.length}문장을 다시 보세요. 첫 문장의 근거를 그림에 표시했어요.` : '한 문장을 다시 보세요. 근거를 그림에 표시했어요.', marks };
+            return { ok: false, text: `${['한', '두', '세', '네', '다섯', '여섯'][bad.length - 1]} 문장을 다시 보세요.` + (!z.see.length ? '' : bad.length > 1 ? ' 첫 문장을 확인할 곳을 그림에 표시했어요.' : ' 확인할 곳을 그림에 표시했어요.'), marks };
         }
     });
+    /* 말풍선은 수족관의 빈 물에 놓는다 */
+    function water(d, k) {
+        const g = geo(d, k), [x, y, w, h] = g.pic, a = k.tall ? 118 : 138, at = [];
+        for (let i = 0; i < 6; i++) for (let j = 0; j < 12; j++) at.push([x + a + (w - a * 2) * i / 5, y + 40 + (h - 80) * j / 11]);
+        return { tie: true, at, keep: d.items.map(z => { const [u, v] = g.at(z), r = g.u * (z.big ? 58 : 42); return [u - r, v - r * .8, u + r, v + r * .8]; }) };
+    }
     function geo(d, k) {
         const T = k.tall, n = d.say.length, m = d.q ? 3 : 2;
         const rh = T ? Math.min(66, 330 / n) : Math.min(150, 496 / n), b = T ? 45 : 56, step = T ? 48 : 64;

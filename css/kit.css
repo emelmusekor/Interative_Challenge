@@ -52,7 +52,6 @@ g[data-tap]:focus-visible, g[data-card]:focus-visible, g[data-slot]:focus-visibl
 .marks, .marks > svg { position: absolute; left: 0; top: 0; pointer-events: none; overflow: visible; }
 .marks { z-index: 20; }
 .bubble { position: absolute; box-sizing: border-box; max-width: 270px; width: max-content; padding: 9px 13px; background: #fff; border: 3px solid var(--no); border-radius: 8px; font-weight: 700; font-size: 18px; line-height: 1.4; box-shadow: 0 4px 0 rgba(0, 0, 0, .25); }
-.bubble.tip { border-color: var(--ink); }
 .hand { position: absolute; z-index: 21; width: 72px; height: 72px; pointer-events: none; animation: poke 1.3s ease-in-out infinite; }
 @keyframes poke { 0%, 100% { transform: translate(0, 16px); } 45%, 60% { transform: translate(0, 0) scale(.94); } }
 
@@ -87,7 +86,7 @@ g[data-tap]:focus-visible, g[data-card]:focus-visible, g[data-slot]:focus-visibl
 
 @media (max-width: 720px) and (orientation: portrait) {
     .top { flex-wrap: wrap; height: 6.5rem; align-content: center; padding: 0 .5rem; }
-    .top .home { padding: 0 .25rem; }
+    .top .home { padding: 0 .375rem; }
     .top .home span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); }
     .top .home svg { margin: 0; }
     .top h1 { font-size: 1.3125rem; margin: 0 .25rem; flex: 1 1 60%; }
@@ -128,4 +127,5 @@ g[data-tap]:focus-visible, g[data-card]:focus-visible, g[data-slot]:focus-visibl
 .marks .wrong > .look { stroke: #ffe27a; stroke-width: 5; stroke-dasharray: none; }
 .marks .num { fill: #ffe27a; stroke: #1d2a38; stroke-width: 3; }
 .marks .wrong path { fill: none; stroke-linecap: round; }
+.marks .wrong .tie { stroke: #d92d20; stroke-width: 4; }
 .stage { touch-action: none; }

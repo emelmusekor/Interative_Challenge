@@ -105,7 +105,7 @@
         },
         check(s, d, k) {
             const bad = d.cards.filter(a => s.in[a] !== where(d, a));
-            if (!bad.length) return { ok: true, text: d.pair || d.label ? `카드 ${d.cards.length}장을 모두 알맞게 묶었어요.` : `${RULE[d.rule].g.map(x => x[0]).join(', ')}로 묶였어요.` };
+            if (!bad.length) return { ok: true, text: d.pair || d.label ? `카드 ${d.cards.length}장을 모두 알맞게 묶었어요.` : `${RULE[d.rule].g.map(x => `‘${x[0]}’`).join(', ')}로 묶였어요.` };
             const why = a => {
                 if (!d.pair) return RULE[d.rule].why(a);
                 const [x, y] = d.pair, z = where(d, a) ^ s.in[a], f = z & 1 ? x : y;

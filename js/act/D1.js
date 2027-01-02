@@ -25,7 +25,7 @@
     };
     /* 틀린 까닭과 그 화살표를 그린 아이 */
     const WHY = {
-        to: (d, to, a, f) => [`${J(NAME[to[a]], '은/는')} ${FEAT[f][1]}.`, a], no: (d, to, a, f) => [`${J(NAME[to[a]], '은/는')} ${FEAT[f][0]} 친구예요.`, a], notto: (d, to, a, b) => [`화살표가 ${NAME[a]}에게서 ${J(NAME[b], '으로/로')} 가고 있어요.`, a],
+        to: (d, to, a, f) => [`${J(NAME[to[a]], '은/는')} ${FEAT[f][1]}.`, a], no: (d, to, a, f) => [`${J(NAME[to[a]], '은/는')} ${FEAT[f][0]} 친구예요.`, a], notto: (d, to, a, b) => [`${NAME[a]}의 화살표가 ${NAME[b]}에게 가고 있어요.`, a],
         from: (d, to, f, b) => [`${NAME[b]}에게 준 ${J(NAME[to.indexOf(b)], '은/는')} ${FEAT[f][1]}.`, to.indexOf(b)], pair: (d, to, a, b) => to[a] !== b ? [`${NAME[a]}의 화살표가 ${NAME[b]}에게 가지 않아요.`, a] : [`${NAME[b]}의 화살표가 ${NAME[a]}에게 가지 않아요.`, b],
         either: (d, to, a) => [`${J(NAME[a], '이/가')} ${NAME[to[a]]}에게 주고 있어요.`, a], ff: (d, to, f, g) => { const a = who(d, f)[0]; return [`${J(NAME[to[a]], '은/는')} ${FEAT[g][1]}.`, a]; },
         beside: (d, to, a) => [`${J(NAME[to[a]], '은/는')} ${NAME[a]}의 바로 옆자리가 아니에요.`, a], apart: (d, to, a) => [`${J(NAME[to[a]], '은/는')} ${NAME[a]}의 바로 옆에 앉아 있어요.`, a]
@@ -92,8 +92,9 @@
         check(s, d, k) {
             const g = geo(d, k), i = d.clue.findIndex(z => !fits(d, z, s.to));
             if (i < 0) return { ok: true, text: `마니또 ${d.kids.length}명을 모두 찾았어요.` };
+            const face = (x, y) => k.tall ? { x, y: y + 5, w: 88, h: 97 } : { x, y: y + 7, w: 138, h: 150 };
             const z = d.clue[i], [text, a] = WHY[z[0]](d, s.to, ...z.slice(1)), [x, y] = g.kid(a), [u, v] = g.kid(s.to[a]), [bx, by, bw, bh] = g.clue(i);
-            return { ok: false, text: '화살표가 단서와 맞지 않아요.', marks: [{ x: bx + bw / 2, y: by + bh / 2, w: bw + 6, h: bh + 6, text }, { x, y, r: g.u * 66 }, { x: u, y: v, r: g.u * 66 }] };
+            return { ok: false, text: '화살표가 단서와 맞지 않아요.', marks: [{ x: bx + bw / 2, y: by + bh / 2, w: bw + 6, h: bh + 6, text, at: g.rug.slice(0, 2) }, face(x, y), face(u, v)] };
         }
     });
     /* 조금 휜 화살표. 서로 주고받는 두 화살표가 겹치지 않는다 */

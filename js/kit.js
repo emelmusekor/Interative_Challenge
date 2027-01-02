@@ -180,19 +180,48 @@
 
         /* ---------- 틀린 곳, 도움말 표시 ---------- */
         function clearMarks() { marksBox.innerHTML = ''; }
-        function bubble(x, y, r, str, tip) {
+        /* 말풍선. 표시의 위나 아래에서 판의 글과 다른 표시를 가장 적게 가리는 자리에 놓는다.
+           m.down을 주면 표시 아래로 그만큼 더 내려서 놓고, m.at을 주면 그 점들 가운데 가장 나은 곳에 놓는다.
+           m.keep은 가리지 않을 네모, m.tie를 주면 멀리 놓인 말풍선을 표시와 선으로 잇는다 */
+        function bubble(m, others) {
             const b = document.createElement('div');
-            b.className = 'bubble' + (tip ? ' tip' : '');
-            b.textContent = str;
+            b.className = 'bubble';
+            b.textContent = m.text;
             marksBox.appendChild(b);
-            const w = b.offsetWidth, h = b.offsetHeight;
-            let top = y - r - h - 12;
-            if (top < 4) top = y + r + 12;
-            if (top + h > H - 4) top = clamp(y - h / 2, 4, H - h - 4);
-            const side = top < y + r && top + h > y - r;
-            const left = side ? (x + r + 12 + w < W ? x + r + 12 : x - r - 12 - w) : x - w / 2;
-            b.style.left = clamp(left, 6, W - w - 6) + 'px';
-            b.style.top = top + 'px';
+            const w = b.offsetWidth, h = b.offsetHeight, half = z => z.w ? [z.w / 2, z.h / 2] : [z.r || 36, z.r || 36];
+            const o = board.getBoundingClientRect(), [u, v] = half(m);
+            const keep = others.map(z => { const [p, q] = half(z); return [z.x - p - 6, z.y - q - 6, z.x + p + 6, z.y + q + 6]; });
+            svg.querySelectorAll('text,[data-tap],[data-card]').forEach(t => {
+                const q = t.getBoundingClientRect();
+                if (t.tagName === 'text' || Math.max(q.width, q.height) < 64 * scale) keep.push([q.left - o.left, q.top - o.top, q.right - o.left, q.bottom - o.top].map(z => z / scale));
+            });
+            if (m.keep) keep.push(...m.keep);
+            const over = (x, y) => keep.reduce((a, q) => a + Math.max(0, Math.min(x + w, q[2]) - Math.max(x, q[0])) * Math.max(0, Math.min(y + h, q[3]) - Math.max(y, q[1])), 0);
+            /* 말풍선과 표시에서 서로 가장 가까운 두 점 */
+            const near = (x, y) => {
+                const a = clamp(m.x, x, x + w), b = clamp(m.y, y, y + h), q = Math.hypot(a - m.x, b - m.y);
+                return m.w ? [a, b, clamp(a, m.x - u, m.x + u), clamp(b, m.y - v, m.y + v)] : q > u ? [a, b, m.x + (a - m.x) / q * u, m.y + (b - m.y) / q * u] : [a, b, a, b];
+            };
+            const gap = q => Math.hypot(q[0] - q[2], q[1] - q[3]);
+            let best = null;
+            const put = (x, y) => { x = clamp(x, 6, W - w - 6); y = clamp(y, 4, H - h - 4); const n = over(x, y) + gap(near(x, y)) * 5; if (!best || n < best[0] - 60) best = [n, x, y]; };
+            const up = m.y - v - h, low = m.y + v, tops = [];
+            if (m.at) (m.at[0].length ? m.at : [m.at]).forEach(p => put(p[0] - w / 2, p[1] - h / 2));
+            else {
+                if (m.down === undefined && up >= 10) tops.push(up - 12);
+                if (low + h <= H - 10) tops.push(low + 12 + (m.down || 0));
+            }
+            tops.forEach(y => [m.x - w / 2, m.x - u, m.x + u - w].forEach(x => put(x, y)));
+            if (!best) put(m.x + u + 12 + w < W ? m.x + u + 12 : m.x - u - 12 - w, m.y - h / 2);
+            const q = near(best[1], best[2]);
+            if (m.tie && gap(q) > 26) {
+                /* tie가 수이면 칸에 적힌 글을 지나지 않게 그만큼 비켜서 긋는다 */
+                const i = Math.abs(q[0] - m.x) < 1 ? 0 : 1, c = i ? m.y : m.x, a = best[1 + i], z = m.tie > 1 && [m.tie, -m.tie].find(t => c + t > a + 8 && c + t < a + (i ? h : w) - 8);
+                if (z) { q[i] = q[i + 2] = c + z; q[3 - i] = (i ? m.x : m.y) + Math.sign(q[1 - i] - (i ? m.x : m.y)) * Math.sqrt(Math.max(0, u * u - z * z)); }
+                marksBox.querySelector('.wrong').insertAdjacentHTML('beforeend', `<path class="tie" d="M${q[0]} ${q[1]}L${q[2]} ${q[3]}"/>`);
+            }
+            b.style.left = best[1] + 'px';
+            b.style.top = best[2] + 'px';
         }
         function mark(list) {
             let s = '';
@@ -209,7 +238,7 @@
                 s += `<g transform="translate(${clamp(bx, 16, W - 16)} ${clamp(by, 16, H - 16)})"><circle r="14" style="fill:${RED};stroke:#fff;stroke-width:3;stroke-dasharray:none"/><path d="M-5-5L5 5M5-5L-5 5" style="stroke:#fff;stroke-width:4;stroke-dasharray:none"/></g>`;
             });
             marksBox.innerHTML = `<svg width="${W}" height="${H}"><g class="wrong">${s}</g></svg>`;
-            list.forEach(m => { if (m.text) bubble(m.x, m.y, m.w ? m.h / 2 : m.r || 36, m.text); });
+            list.forEach(m => { if (m.text) bubble(m, list.filter(z => z !== m)); });
         }
         function hand(at) {
             if (!at) return;

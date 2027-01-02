@@ -104,7 +104,7 @@
                     const [x, y] = g.spot(s.at[j], inside[s.at[j]].indexOf(j), inside[s.at[j]].length), v = d.news[j].v, off = d.rule.filter(r => v[r[0]] !== r[1]);
                     const words = d.rule.map(r => WORD[r[0]]);
                     const text = n ? '' : s.at[j] === 0 ? `${PART[off[0][0]][1](v[off[0][0]])}. ${here(k)} 별 외계인과 ${Kit.josa(WORD[off[0][0]], '이/가')} 달라요.` : `${here(k)} 별 외계인과 ${words.length > 1 ? Kit.josa(words[0], '과/와') + ' ' + Kit.josa(words[1], '이/가') + ' 모두' : Kit.josa(words[0], '이/가')} 같아요.`;
-                    return { x, y, r: 50 * g.z2, text };
+                    return { x, y, r: 50 * g.z2, down: 0, text };
                 })
             };
         }

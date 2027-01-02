@@ -59,7 +59,7 @@
             const t = around(d, c).find(j => d.thin.includes(j)) || d.thin[0];
             return [
                 ['눈 덮인 칸을 누르면 표지판이 서요. 한 번 더 누르면 없어져요.', spot(d, k, t)],
-                [`여기 숫자는 ${d.num[c]}이에요. 둘레 여덟 칸 가운데 얇은 얼음이 ${d.num[c]}곳이라는 뜻이에요.`, spot(d, k, c)],
+                [`여기 숫자는 ${Kit.josa(d.num[c], '이에요/예요')}. 둘레 여덟 칸 가운데 얇은 얼음이 ${d.num[c]}곳이라는 뜻이에요.`, spot(d, k, c)],
                 ['숫자만큼만 눈이 덮여 있으면 그 칸은 모두 얇은 얼음이에요. 이런 곳부터 찾으세요.', spot(d, k, c)]
             ];
         },
@@ -123,12 +123,12 @@
                 const n = around(d, c).filter(i => s.flag.includes(i)).length;
                 if (n !== d.num[c] && (n > d.num[c] || s.flag.length >= d.thin.length)) {
                     const [x, y] = spot(d, k, c);
-                    return { ok: false, text: '숫자와 표지판 수가 다른 곳이 있어요.', marks: [{ x, y, r: z * .52, text: `이 칸 둘레에는 얇은 얼음이 ${d.num[c] ? d.num[c] + '곳이에요' : '없어요'}. 표지판은 ${n ? n + '개예요' : '아직 없어요'}.` }] };
+                    return { ok: false, text: '숫자와 표지판 수가 다른 곳이 있어요.', marks: [{ x, y, r: z * .52, ...aside(d, k, x, y), text: `이 칸 둘레에는 얇은 얼음이 ${d.num[c] ? d.num[c] + '곳이에요' : '없어요'}. 표지판은 ${n ? n + '개예요' : '없어요'}.` }] };
                 }
             }
             if (s.flag.length !== d.thin.length) {
                 const t = d.snow.find(i => d.thin.includes(i) && !s.flag.includes(i)), c = t === undefined ? -1 : around(d, t).find(i => d.num[i] !== undefined), [x, y] = c >= 0 ? spot(d, k, c) : place(d, k, -1);
-                return { ok: false, text: `얇은 얼음은 ${d.thin.length}곳인데 표지판이 ${s.flag.length}개예요.`, marks: [{ x, y, r: z * .52, text: '이 숫자 둘레를 다시 살펴보세요.' }] };
+                return { ok: false, text: `얇은 얼음은 ${d.thin.length}곳인데 표지판이 ${s.flag.length}개예요.`, marks: [{ x, y, r: z * .52, ...aside(d, k, x, y), text: '이 숫자 둘레를 다시 살펴보세요.' }] };
             }
             s.open = true; k.redraw();
             const path = walk(d);
@@ -147,6 +147,8 @@
         return { z, x: k.W / 2 - z * C / 2, y: k.H / 2 - z * R / 2 - (T ? 2 : 0), w: z * C, h: z * R };
     }
     function spot(d, k, i) { const g = geo(d, k), x = i % d.C, y = Math.floor(i / d.C), [a, b] = k.tall ? [y, x] : [x, y]; return [g.x + (a + .5) * g.z, g.y + (b + .5) * g.z]; }
+    /* 말풍선이 둘레 아홉 칸을 가리지 않게 놓을 만한 자리 */
+    function aside(d, k, x, y) { const g = geo(d, k), q = g.z * 1.5; return { tie: g.z / 2, keep: [[Math.max(g.x, x - q), Math.max(g.y, y - q), Math.min(g.x + g.w, x + q), Math.min(g.y + g.h, y + q)]], at: [[x, y - q - 46], [x, y + q + 46], [x, 0], [x, k.H], [x - q - 140, y + g.z / 2], [x + q + 140, y + g.z / 2], [0, y + g.z / 2], [k.W, y + g.z / 2]] }; }
     /* 펭귄이 선 자리. -1은 출발하는 물가, -2는 건너편 */
     function place(d, k, i) {
         const g = geo(d, k);

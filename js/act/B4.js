@@ -108,7 +108,7 @@
             s.code.forEach((z, i) => {
                 const [x, y, w, h] = g.row(i), now = v && v.row === i, on = pick === i, wrap = inside > 0;
                 if (wrap) { const last = inside === 1; if (T) o += r(x - 4, y - 4, w + 8, h + 9, 7, '#7d3c98'); else o += p(`M${x - 22} ${y - 8}H${x + 8}V${y + h + 2}H${last ? x + w - 30 : x - 6}V${y + h + (last ? 7 : 8)}H${x - 22}Z`, '#7d3c98'); inside--; }
-                const bx = T ? x : wrap ? x : x - 22, bw = T ? w : wrap ? w : w + 22;
+                const [bx, bw] = wide(k, g.row(i), wrap);
                 if (z[0] === 'X') inside = Number(z.slice(3));
                 o += `<g data-tap="b${i}" aria-label="${i + 1}번 블록 ${name(z)}">` + r(bx, y + 3, bw, h, 8, INK) + A.ink(r(bx, y, bw, h, 8, now || on ? '#ffe27a' : tone(z)), on || now ? 4 : 2.5) +
                     r(bx + 4, y + 4, T ? 18 : 28, h - 8, 5, now || on ? '#fff' : 'rgba(0,0,0,.28)') + k.text(bx + (T ? 13 : 18), y + h / 2, String(i + 1), { size: T ? 13 : 17, fill: now || on ? INK : '#fff' }) +
@@ -140,13 +140,16 @@
             if (res.why !== 'done') { v.row = res.row; k.redraw(); const a = cell(g, was), m = MOVE[(was[2] % 4 + 4) % 4], z = g.q / 84; await k.tween(260, u => { const w = Math.sin(u * Math.PI) * g.q * .2, el = k.$('.bot'); if (el) el.setAttribute('transform', `translate(${a[0] + m[0] * w} ${a[1] + m[1] * w}) rotate(${was[2] * 90}) scale(${z})`); }); } else { k.redraw(); await k.wait(250); }
             if (res.ok) return { ok: true, text: d.bugs > 1 ? `틀린 블록 ${d.bugs}개를 고쳐서 바구니까지 갔어요.` : '틀린 블록을 고쳐서 바구니까지 갔어요.' };
             s.live = null;
-            const at = cell(g, res.at), [x, y, w, h] = g.row(res.row), block = { x: x + w / 2, y: y + h / 2, w: w + 8, h: h + 6 };
+            const at = cell(g, res.at), [, y, , h] = g.row(res.row), [x, w] = wide(k, g.row(res.row), held(s.code, res.row)), block = { x: x + w / 2, y: y + h / 2, w: w + 8, h: h + 6 };
             if (res.why !== 'done') return { ok: false, text: `로봇이 ${res.row + 1}번 블록을 하다가 멈췄어요. 1번부터 차례로 따라가 보세요.`, marks: [{ x: at[0], y: at[1], r: g.q * .46, text: res.why === 'tree' ? '나무에 막혀서 더 못 가요.' : '밭 바깥으로 나가려고 했어요.' }, block] };
             if (res.at[0] !== d.goal[0] || res.at[1] !== d.goal[1]) return { ok: false, text: '명령이 끝났는데 로봇이 바구니에 없어요.', marks: [{ x: at[0], y: at[1], r: g.q * .46, text: '여기서 명령이 끝났어요.' }] };
             return { ok: false, text: '바구니까지 갔지만 줍지 않은 사과가 있어요.', marks: d.apples.map((z, i) => [z, i]).filter(z => !res.got.includes(z[1])).map(([z], i) => { const b = cell(g, z); return { x: b[0], y: b[1], r: g.q * .4, text: i ? '' : '로봇이 이 칸을 지나가지 않았어요.' }; }) };
         }
     });
     function said(i) { const el = typeof document !== 'undefined' && document.querySelector && document.querySelector('.foot .say p'); if (el) el.textContent = `${i + 1}번 블록을 하고 있어요.`; }
+    /* 되풀이 안에 든 블록은 들여 쓰고, 나머지는 왼쪽 끝까지 넓힌다 */
+    function wide(k, [x, , w], wrap) { return k.tall || wrap ? [x, w] : [x - 22, w + 22]; }
+    function held(code, i) { let n = 0; for (let j = 0; j < i; j++) n = code[j][0] === 'X' ? Number(code[j].slice(3)) : Math.max(0, n - 1); return n > 0; }
     function tone(a) { return a[0] === 'X' ? '#7d3c98' : a[0] === 'F' ? '#2a66a8' : '#a34a08'; }
     function icon(a, f) {
         const s = (d, w) => `<path d="${d}" fill="none" stroke="${f}" stroke-width="${w || 5}" stroke-linecap="round" stroke-linejoin="round"/>`;
