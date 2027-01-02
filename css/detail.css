@@ -137,6 +137,10 @@ h1 {
 }
 
 /* New Concept/Difficulty Box Styles */
+.concept-box .section-title {
+    color: #1f6a9c;
+}
+
 .concept-box {
     background: #eaf6fc;
     /* Light Blue */
@@ -156,7 +160,7 @@ h1 {
 }
 
 .activity-header {
-    color: #f57c00;
+    color: #a85400;
 }
 
 /* Action Button */

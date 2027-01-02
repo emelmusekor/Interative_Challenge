@@ -56,7 +56,7 @@ function renderPage() {
 
     <!-- Added Concept Section -->
     <div class="section concept-box">
-        <div class="section-title" style="color:#2980b9;">정보과학 개념 (Informatics Concept)</div>
+        <div class="section-title" style="color:#1f6a9c;">정보과학 개념 (Informatics Concept)</div>
         <div class="content-text">
             <strong>${data.concept.split(':')[0]}</strong><br>
             ${data.concept.split(':')[1] || ''}
