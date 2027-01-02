@@ -137,7 +137,7 @@ const curriculumData = {
             "title": "스마트 리사이클 AI (Smart Sorter)",
             "desc": "여러 갈래의 컨베이어 벨트에 논리 게이트(Logic Gate)를 설치하여, 쓰레기가 재질에 따라 올바른 통으로 떨어지도록 설계합니다."
         },
-        "gameLink": "task_captain_cat.html"
+        "gameLink": "task_grouping.html"
     },
     "D2": {
         "id": "D2",
@@ -273,7 +273,7 @@ const curriculumData = {
             "title": "투명 장애물 피하기",
             "desc": "눈을 감고 친구의 목소리 안내에 따라 장애물을 피해 목적지까지 안전하게 걸어가는 활동을 합니다."
         },
-        "gameLink": "task_reaction.html"
+        "gameLink": "task_thin_ice.html"
     },
     "B4": {
         "id": "B4",
@@ -337,7 +337,7 @@ const curriculumData = {
             "title": "만약에? 극장",
             "desc": "'만약 쓰레기를 아무때나 버린다면?' 처럼 특정 행동의 결과를 역할극으로 표현하며 미래를 체험해봅니다."
         },
-        "gameLink": "task_database.html"
+        "gameLink": "task_marble.html"
     },
 
     // ==================================================================================
