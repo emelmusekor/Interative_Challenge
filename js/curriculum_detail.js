@@ -32,7 +32,7 @@ function renderPage() {
     app.innerHTML = `
     <div class="nav-bar">
         <button class="back-btn" onclick="location.href='index.html'">← 표로 돌아가기</button>
-        <div style="font-weight:bold; color:#ccc;">ID: ${data.id}</div>
+        <div style="font-weight:bold; color:#5f6672;">${data.id}</div>
     </div>
 
     <div class="hero" style="background: ${themeColor};">
@@ -48,7 +48,7 @@ function renderPage() {
     </div>
 
     <div class="section">
-        <div class="section-title">🧐 무엇을 배우나요?</div>
+        <div class="section-title">무엇을 배우나요?</div>
         <div class="content-text">
             ${data.goal}
         </div>
@@ -56,7 +56,7 @@ function renderPage() {
 
     <!-- Added Concept Section -->
     <div class="section concept-box">
-        <div class="section-title" style="color:#2980b9;">💻 정보과학 개념 (Informatics Concept)</div>
+        <div class="section-title" style="color:#2980b9;">정보과학 개념 (Informatics Concept)</div>
         <div class="content-text">
             <strong>${data.concept.split(':')[0]}</strong><br>
             ${data.concept.split(':')[1] || ''}

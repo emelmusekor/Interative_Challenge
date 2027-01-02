@@ -8,6 +8,8 @@
 }
 
 body {
+    word-break: keep-all;
+    overflow-wrap: break-word;
     font-family: 'Jua', 'Pretendard', sans-serif;
     background-color: var(--bg);
     margin: 0;
@@ -394,3 +396,5 @@ canvas {
 .hero h1{word-break:keep-all}
 .hero .game-btn{background:#fff;color:#111827;box-shadow:none;margin:16px 0 0;min-height:48px;font-size:1.25rem;line-height:28px;border-radius:10px}
 .section{border-radius:12px;padding:18px 20px;margin-bottom:14px}
+.hero .game-btn{display:inline-flex;align-items:center;justify-content:center;box-sizing:border-box;padding:10px 30px}
+.section-title{margin-bottom:8px}.content-text{white-space:normal}
